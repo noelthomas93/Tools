@@ -2,20 +2,57 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <link rel="icon" href="/assets/icon-512.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3D Data Hall Walk-Through · Noel Thomas</title>
-<meta name="description" content="An interactive 3D data hall you can orbit, walk through or view in a VR headset. Switch between open aisles, cold aisle containment and hot aisle containment and watch animated airflow change, open containment and cage doors, and toggle cable trays, A/B power and the raised floor. Dark technical scene with blue cold air and orange hot air, like a virtual site tour or digital twin.">
+<meta name="description" content="Free interactive 3D data hall walk-through: compare open aisles, cold aisle and hot aisle containment, watch airflow, step into a colocation cage and see CRAC and CRAH units. Works on phone, laptop and VR headsets.">
+<link rel="canonical" href="https://tools.noel-thomas.com/3d-data-hall/">
+<meta name="author" content="Noel Thomas">
+<meta name="google-site-verification" content="OYGmtpt3SyqLsbrt0fUf3DLCGfsk9kbdaDYRBx65dTE">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Noel Thomas · Tools">
+<meta property="og:title" content="3D Data Hall Walk-Through | Noel Thomas"><meta property="og:url" content="https://tools.noel-thomas.com/3d-data-hall/">
+<meta property="og:description" content="Walk through hot and cold aisle containment, airflow, cages, CRAC and CRAH units in 3D, on screen or in VR.">
+<meta property="og:image" content="https://tools.noel-thomas.com/assets/og-3d-data-hall.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#121316">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#121316;--card:#1c1e25ee;--line:#ffffff24;--ink:#f1f3f8;--mut:#9da3b1;--acc:#93a5f1;--cold:#5bb8ff;--hot:#ff8550}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Overpass,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 'Public Sans',system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.top{position:sticky;top:0;z-index:20;isolation:isolate;border-bottom:1px solid #ffffff1f}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(18,19,22,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px}
+.brand{display:flex;align-items:center}.brand img{display:block;width:162px;height:auto}
+.menu{display:flex;gap:26px;align-items:center}
+.menu a,.mnav nav a{color:#f1f3f8;text-decoration:none;font-size:16px}
+.menu a:hover,.mnav nav a:hover,.menu a[aria-current]{color:#93a5f1}
+.top .pill{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 22px;border-radius:999px;background:#93a5f1;color:#121316!important;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 8px 28px -10px rgba(147,165,241,.75);transition:transform .2s ease,box-shadow .2s ease}
+.top .pill:hover{transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(147,165,241,.9)}
+.mnav{display:none}
+.mnav summary{list-style:none;cursor:pointer;width:46px;height:46px;display:grid;place-content:center;gap:5px;border-radius:12px}
+.mnav summary::-webkit-details-marker{display:none}
+.mnav summary span{display:block;width:24px;height:2px;background:#f1f3f8;transition:transform .2s,opacity .2s}
+.mnav[open] summary span:nth-child(1){transform:translateY(7px) rotate(45deg)}.mnav[open] summary span:nth-child(2){opacity:0}.mnav[open] summary span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mnav nav{position:fixed;left:0;right:0;top:76px;bottom:0;background:#121316;display:flex;flex-direction:column;gap:4px;padding:20px 24px;overflow:auto}
+.mnav nav a{font-size:22px;padding:12px 0;border-bottom:1px solid #ffffff14}
+.mnav nav .pill{margin-top:18px;border:0;font-size:17px}
+@media(max-width:900px){.menu{display:none}.mnav{display:block}.brand img{width:140px}.top .wrap{min-height:68px}.mnav nav{top:68px}}
+
+.top.hall{position:fixed;left:0;right:0;top:0}
+.top.hall .wrap{max-width:1400px;margin:0 auto;padding:0 20px}
+#top{top:76px!important}#top a{pointer-events:auto}
+#top h1{font-weight:400!important;letter-spacing:-.02em}
+#top p.back{display:block!important;margin:4px 0 0;font-size:13.5px}#top p.back a{color:#93a5f1;text-decoration:none;font-weight:600}
+#info{top:150px!important}
+@media(min-width:900px){#panel{top:172px!important;max-height:calc(100vh - 188px)!important}}
+@media(max-width:900px){#top{top:68px!important}#info{top:130px!important}}
+@media(max-width:600px){#top p.sub{display:none}#top h1{font-size:18px!important}#info{top:150px!important}}
 </style>
 </head>
 <body>
@@ -31,10 +68,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
 <div id="load"><div><b>Loading the 3D data hall…</b><span id="loadMsg">Fetching the 3D engine.</span></div></div>
 <canvas id="c" aria-label="3D view of a data hall"></canvas>
-<header id="top">
-  <div><h1>3D data hall walk-through</h1><p>Drag to look, pinch or scroll to zoom, tap anything to learn what it is. By <a href="https://noel-thomas.com/">Noel Thomas, RCDD® DCDC®</a> · <a href="https://noel-thomas.com/2026/12/17/data-hall-design-hac-cac-cooling-cabling-power-dcim/">← Back to the guide</a></p></div>
+<header class="top hall"><div class="wrap"><a class="brand" href="https://noel-thomas.com/"><img src="/assets/noel-thomas-logo.png" alt="Noel Thomas" width="162" height="40"></a>
+<nav class="menu"><a href="https://noel-thomas.com/">Home</a><a href="https://noel-thomas.com/about/">About</a><a href="https://noel-thomas.com/projects/">Projects</a><a href="https://noel-thomas.com/certifications/">Certifications</a><a href="https://noel-thomas.com/blog/">Articles</a><a href="/" aria-current="page">Tools</a><a class="pill" href="https://noel-thomas.com/contact/">Contact</a></nav>
+<details class="mnav"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav><a href="https://noel-thomas.com/">Home</a><a href="https://noel-thomas.com/about/">About</a><a href="https://noel-thomas.com/projects/">Projects</a><a href="https://noel-thomas.com/certifications/">Certifications</a><a href="https://noel-thomas.com/blog/">Articles</a><a href="/" aria-current="page">Tools</a><a class="pill" href="https://noel-thomas.com/contact/">Contact</a></nav></details></div></header>
+<div id="top">
+  <div><h1>3D data hall walk-through</h1><p class="sub">Drag to look, pinch or scroll to zoom, tap anything to learn what it is.</p><p class="back"><a href="/">← All tools</a> · <a href="https://noel-thomas.com/2026/12/17/data-hall-design-hac-cac-cooling-cabling-power-dcim/">The guide</a></p></div>
   <div id="modeTag">Cold aisle containment</div>
-</header>
+</div>
 
 <style>
 #panel{position:fixed;left:12px;right:12px;bottom:12px;max-width:720px;margin-inline:auto;background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:10px 12px 12px;display:grid;gap:8px;max-height:46vh;overflow:auto}
