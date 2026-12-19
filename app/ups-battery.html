@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, indexifembedded">
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCTV UPS &amp; Power Load Calculator – Demo · Noel Thomas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5b6170,#a2a6b8);--line:light-dark(#dfe2e8,#2a2c3d);--soft:light-dark(#f4f5f8,#161829);--acc:light-dark(#1d2bd8,#8f98ff);--accs:light-dark(#e8eafd,#1c2050);--warn:light-dark(#9a5b00,#f0b84a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px}h3{font-size:20px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+a{color:var(--acc)}
+input,select,button{font:inherit;color:inherit;font-size:16px}
+input,select{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--acc)}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 14px;cursor:pointer;font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mut{color:var(--mut)}.small{font-size:13px}
+.scroll{overflow-x:auto}
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:12px}
+.brand{font-weight:700}
+.demo{background:var(--accs);padding:10px 14px;border-radius:8px;font-size:14px;margin-top:16px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end;padding-block:28px 8px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi b{display:block;font-family:Spectral,Georgia,serif;font-size:clamp(26px,4vw,38px);line-height:1.05}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.main{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.kpi.main span{color:inherit;opacity:.85}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:20px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.row{display:grid;grid-template-columns:2fr .7fr .9fr .7fr 1fr auto;gap:8px;align-items:end;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row label,.set label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.row .chk{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:14px}
+.row .sub{font-size:14px;min-height:44px;display:flex;align-items:center;font-weight:600}
+.row .x{min-width:44px;padding:0}
+@media(max-width:860px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row .nm{grid-column:span 2}.row .x{grid-column:span 2}}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.scen{border:1px solid var(--line);border-radius:12px;padding:16px}
+.scen.moi{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.note.warn{color:var(--warn)}
+footer{border-top:1px solid var(--line);margin-top:28px;padding-block:20px;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="brand">CCTV UPS &amp; Power Load Calculator</span><span class="small mut">Demo by <a href="https://noel-thomas.com" target="_blank" rel="noopener">Noel Thomas, RCDD® DCDC®</a></span></div></header>
+<div class="wrap">
+<div class="demo"><b>Demo version.</b> Default wattages are typical estimates; use datasheet maximum power for real designs. Nothing you enter leaves this page.</div>
+<section class="hero">
+<div><h1>Size UPS and power for security systems</h1><p class="mut">List your equipment and get the running load, supply current, breaker, heat load, UPS rating, batteries and a backup chart, for a 60-minute extended backup and a normal backup side by side.</p></div>
+<div class="big" id="kpis"></div>
+</section>
+
+<section class="card"><div class="head"><h2>Equipment</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="undo" disabled>Undo</button><button id="reset">Reset example</button><button class="pri" id="add">Add item</button></div></div>
+<p class="small mut" style="margin:0 0 6px">Tick <b>PoE</b> for devices powered from a PoE switch. Their power is added to the switch input, including switch losses, so do not list it twice.</p>
+<div id="rows"></div></section>
+
+<section class="card"><div class="head"><h2>Design settings</h2></div><div class="set" id="settings"></div></section>
+
+<section class="card"><div class="head"><h2>Normal running load</h2><button id="copy">Copy summary</button></div><div class="scroll" id="load"></div></section>
+
+<section class="card"><div class="head"><h2>UPS and battery sizing</h2></div><div class="two" id="ups"></div>
+<p class="note">Method: constant-current discharge. Battery current = load ÷ (inverter efficiency × end-of-discharge voltage × batteries × 6 cells), checked against typical VRLA-SMF discharge data at 25 °C, scaled to the selected Ah. Indicative for new batteries; confirm with the manufacturer's discharge tables.</p></section>
+<section class="card"><div class="head"><h2>Backup chart</h2></div><p class="small mut" style="margin:0 0 8px">Estimated backup by number of parallel strings and UPS load. The bold row is the extended-backup selection.</p><div class="scroll" id="chart"></div></section>
+</div>
+<footer><div class="wrap">CCTV UPS &amp; Power Load Calculator demo · Built by <a href="https://noel-thomas.com" target="_blank" rel="noopener">Noel Thomas</a> · Data center &amp; ICT infrastructure engineer, Doha, Qatar</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fx=(n,d=0)=>Number.isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const num=v=>{const n=parseFloat(v);return Number.isFinite(n)&&n>0?n:0};
+const EXAMPLE=()=>[
+ {name:'Fixed IP camera (dome/bullet, IR)',qty:48,w:8,poe:true},
+ {name:'PTZ camera with IR',qty:4,w:40,poe:true},
+ {name:'PoE switch, 24-port (base consumption)',qty:3,w:45,poe:false},
+ {name:'Core / aggregation switch',qty:1,w:120,poe:false},
+ {name:'NVR / recording server with drives',qty:2,w:350,poe:false},
+ {name:'Operator workstation',qty:2,w:300,poe:false},
+ {name:'Monitor 32"',qty:4,w:55,poe:false}];
+const DEF={rows:EXAMPLE(),poeEff:90,pf:0.9,upspf:0.9,spare:20,load:80,phase:'1',ext:60,normal:15,inv:90,ups:'auto',dc:'auto',block:'9',eod:'1.75'};
+let S=JSON.parse(JSON.stringify(DEF));
+try{const s=JSON.parse(localStorage.getItem('upscalc.demo.v2'));if(s&&Array.isArray(s.rows))S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('upscalc.demo.v2',JSON.stringify(S))}catch(e){}};
+const hist=[];const push=()=>{hist.push(JSON.stringify(S));if(hist.length>50)hist.shift();$('#undo').disabled=false};
+
+const KVA=[0.6,1,1.5,2,3,6,10,15,20,30,40,60,80,100,120,160,200,250,300,400,500];
+const MCB=[6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630];
+// Typical VRLA-SMF constant-current discharge (A per string) at 25 °C for a 12 V 9 Ah block; scaled linearly for other capacities
+const T=[5,10,15,30,60,120,180,240,300,600,1200];
+const CC={'1.60':[34.3,21.8,15.6,9.72,5.72,3.36,2.32,1.80,1.48,0.850,0.462],
+ '1.65':[33.5,21.2,15.1,9.46,5.62,3.24,2.28,1.76,1.46,0.830,0.458],
+ '1.70':[32.0,20.3,14.5,9.28,5.51,3.20,2.26,1.75,1.46,0.830,0.454],
+ '1.75':[30.6,19.4,14.2,9.18,5.40,3.16,2.26,1.73,1.44,0.830,0.450],
+ '1.80':[28.8,19.3,13.9,8.92,5.30,3.06,2.22,1.71,1.42,0.810,0.440]};
+// backup minutes for a per-string current, log-log interpolation of the discharge table
+function backup(I,ah,eod){const c=CC[eod].map(v=>v*ah/9);if(!(I>0))return Infinity;
+  if(I>=c[0]){const k=Math.log(T[1]/T[0])/Math.log(c[0]/c[1]);return T[0]*Math.pow(c[0]/I,k)}
+  if(I<=c[c.length-1])return Infinity;
+  for(let i=1;i<c.length;i++)if(I>=c[i]){const k=Math.log(T[i]/T[i-1])/Math.log(c[i-1]/c[i]);return T[i-1]*Math.pow(c[i-1]/I,k)}
+  return Infinity}
+const hm=m=>!Number.isFinite(m)?'> 20 h':m<5?'< 5 min':m<60?`${fx(m,m<10?1:0)} min`:`${Math.floor(m/60)} h ${Math.round(m%60)} min`;
+const autoDC=kva=>kva<=1?24:kva<=3?72:kva<=10?240:kva<=60?384:480;
+
+function calc(){
+  let direct=0,poe=0,devices=0;
+  const rows=S.rows.map(r=>{const q=num(r.qty),w=num(r.w),t=q*w;devices+=q;if(r.poe)poe+=t;else direct+=t;return{r,q,w,t}});
+  const poeIn=poe/(num(S.poeEff)/100||1);
+  const run=direct+poeIn;
+  const design=run*(1+num(S.spare)/100);
+  const pf=num(S.pf)||0.9,upf=num(S.upspf)||0.9;
+  const va=design/pf;
+  const three=S.phase==='3';
+  const amps=three?va/(Math.sqrt(3)*400):va/230;
+  const mcb=MCB.find(x=>x>=amps*1.25)||null;
+  const lim=(num(S.load)||80)/100;
+  const needKVA=Math.max(va/1000,design/1000/upf)/lim;
+  const kva=S.ups==='auto'?(KVA.find(k=>k>=needKVA)||null):num(S.ups);
+  const ratedW=kva?kva*1000*upf:design;
+  const loadPct=design/ratedW*100;
+  const dc=S.dc==='auto'?autoDC(kva||needKVA):num(S.dc);
+  const n=Math.max(1,Math.round(dc/12));
+  const ah=num(S.block)||9,eod=CC[S.eod]?S.eod:'1.75',eff=(num(S.inv)||90)/100;
+  const cur=W=>W/(eff*parseFloat(eod)*n*6);
+  const I=cur(design);
+  const plan=min=>{let s=1;while(s<40&&backup(I/s,ah,eod)<min)s++;const t=backup(I/s,ah,eod);return{min,s,per:I/s,t,total:s*n,kwh:s*n*12*ah/1000}};
+  const maxS=Math.max(6,plan(num(S.ext)||60).s+1);
+  const chart=Array.from({length:maxS},(_,i)=>{const s=i+1;return{s,v:[0.25,0.5,0.75,1].map(f=>backup(cur(ratedW*f)/s,ah,eod)),at:backup(I/s,ah,eod)}});
+  return{rows,direct,poe,poeIn,run,design,va,amps,mcb,three,needKVA,kva,ratedW,loadPct,overload:loadPct>100,dc,n,ah,eod,eff,I,devices,btu:run*3.412,
+    ext:plan(num(S.ext)||60),nor:plan(num(S.normal)||15),chart};
+}
+
+function renderRows(){
+  $('#rows').innerHTML=S.rows.map((r,i)=>`<div class="row" data-i="${i}">
+   <label class="nm">Equipment<input data-k="name" value="${esc(r.name)}" aria-label="Equipment name"></label>
+   <label>Qty<input data-k="qty" type="number" min="0" step="1" inputmode="numeric" value="${esc(r.qty)}"></label>
+   <label>Watts each<input data-k="w" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(r.w)}"></label>
+   <label class="chk"><input data-k="poe" type="checkbox" ${r.poe?'checked':''}> PoE</label>
+   <div class="sub" data-sub="${i}"></div>
+   <button class="x" data-del="${i}" aria-label="Remove ${esc(r.name)}">✕</button></div>`).join('')||'<p class="mut">No equipment yet. Add an item to start.</p>';
+}
+function renderSettings(){
+  const f=(k,l,o={})=>`<label>${l}<input data-s="${k}" type="number" inputmode="decimal" step="${o.step||1}" min="0" value="${esc(S[k])}"></label>`;
+  const sel=(k,l,opts)=>`<label>${l}<select data-s="${k}">${opts.map(([v,t])=>`<option value="${v}" ${String(S[k])===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+  $('#settings').innerHTML=
+   f('ext','Extended backup time (min)')+f('normal','Normal backup time (min)')+f('spare','Spare / future capacity (%)')+
+   sel('ups','UPS rating',[['auto','Auto (smallest suitable)'],...KVA.map(k=>[String(k),k+' kVA'])])+
+   f('load','Max UPS loading for auto (%)')+f('upspf','UPS output power factor',{step:0.01})+
+   f('pf','Load power factor',{step:0.01})+f('inv','Inverter efficiency (%)')+f('poeEff','PoE switch efficiency (%)')+
+   sel('phase','Supply',[['1','Single-phase 230 V'],['3','Three-phase 400 V']])+
+   sel('dc','Nominal DC voltage',[['auto','Auto (typical for UPS size)'],...['24','36','48','72','96','192','240','360','384','480'].map(v=>[v,`${v} V (${Math.round(v/12)} × 12 V)`])])+
+   sel('block','12 V battery block',['7','9','12','18','26','40','65','100','150','200'].map(v=>[v,v+' Ah']))+
+   sel('eod','End of discharge (V/cell)',Object.keys(CC).map(v=>[v,v+' V']));
+}
+function scen(c,p,label,hi){
+  return `<div class="scen${hi?' moi':''}"><span class="tag">${label}</span><h3>${fx(p.min)} minutes target</h3>
+   <div class="scroll"><table><tbody>
+   <tr><td>Battery current = load ÷ (eff × EOD × ${c.n} × 6 cells)</td><td class="n">${fx(c.I,2)} A</td></tr>
+   <tr><td>Parallel strings</td><td class="n">${p.s}</td></tr>
+   <tr><td>Current per string</td><td class="n">${fx(p.per,2)} A</td></tr>
+   <tr><td>Estimated backup</td><td class="n"><b>${hm(p.t)}</b></td></tr>
+   <tr><td><b>Battery bank</b></td><td class="n"><b>${p.s} × ${c.n} × 12 V ${c.ah} Ah</b></td></tr>
+   <tr><td>Total batteries · energy</td><td class="n">${p.total} · ${fx(p.kwh,1)} kWh</td></tr></tbody></table></div>
+   ${p.s>6?`<p class="note warn">More than 6 parallel strings: consider a larger battery block.</p>`:''}</div>`;
+}
+function render(){
+  const c=calc();
+  c.rows.forEach((x,i)=>{const el=document.querySelector(`[data-sub="${i}"]`);if(el)el.textContent=`${fx(x.t)} W`});
+  const kv=c.kva?fx(c.kva,c.kva%1?1:0)+' kVA':'> 500 kVA';
+  $('#kpis').innerHTML=`<div class="kpi main"><b>${kv}</b><span>UPS rating · ${fx(c.loadPct,1)}% load</span></div>
+   <div class="kpi"><b>${c.ext.s} × ${c.n} × ${c.ah} Ah</b><span>12 V batteries for ${fx(c.ext.min)}-min backup (${hm(c.ext.t)})</span></div>
+   <div class="kpi"><b>${fx(c.run/1000,2)} kW</b><span>Normal running load (${fx(c.devices)} devices)</span></div>
+   <div class="kpi"><b>${fx(c.amps,1)} A</b><span>Supply current incl. spare, ${c.three?'per phase at 400 V':'at 230 V'}</span></div>`;
+  $('#load').innerHTML=`<table><thead><tr><th>Item</th><th class="n">Value</th></tr></thead><tbody>
+   <tr><td>Directly powered equipment</td><td class="n">${fx(c.direct)} W</td></tr>
+   <tr><td>PoE devices (at device)</td><td class="n">${fx(c.poe)} W</td></tr>
+   <tr><td>PoE drawn at switch input (${fx(num(S.poeEff))}% efficiency)</td><td class="n">${fx(c.poeIn)} W</td></tr>
+   <tr><td><b>Normal running load</b></td><td class="n"><b>${fx(c.run)} W</b></td></tr>
+   <tr><td>Design load with ${fx(num(S.spare))}% spare</td><td class="n">${fx(c.design)} W</td></tr>
+   <tr><td>Apparent power (PF ${S.pf})</td><td class="n">${fx(c.va/1000,2)} kVA</td></tr>
+   <tr><td>Supply current (${c.three?'three-phase 400 V, per phase':'single-phase 230 V'})</td><td class="n">${fx(c.amps,1)} A</td></tr>
+   <tr><td>Suggested UPS input breaker (≥ 125% of current)</td><td class="n">${c.mcb?c.mcb+' A':'Above 630 A'}</td></tr>
+   <tr><td>Heat load for cooling</td><td class="n">${fx(c.btu)} BTU/h</td></tr>
+   <tr><td>UPS rating · output power · load</td><td class="n"><b>${kv}</b> · ${fx(c.ratedW/1000,2)} kW · ${fx(c.loadPct,1)}%</td></tr>
+   <tr><td>Nominal DC bus</td><td class="n">${c.dc} V (${c.n} × 12 V)</td></tr></tbody></table>
+   ${c.overload?'<p class="note warn">Design load exceeds the selected UPS output power. Choose a larger UPS.</p>':''}
+   ${!c.three&&c.va>8000?'<p class="note warn">Load above about 8 kVA: a three-phase supply and UPS is usually more practical.</p>':''}
+   <p class="note">Breaker size is indicative. Final protection, cable sizing and discrimination must follow the electrical design and local regulations.</p>`;
+  $('#ups').innerHTML=scen(c,c.ext,'Extended backup',true)+scen(c,c.nor,'Normal backup',false);
+  $('#chart').innerHTML=`<table><thead><tr><th>Configuration</th><th class="n">25% load</th><th class="n">50% load</th><th class="n">75% load</th><th class="n">100% load</th><th class="n">At ${fx(c.loadPct,1)}%</th></tr></thead><tbody>
+   ${c.chart.map(r=>`<tr${r.s===c.ext.s?' style="font-weight:700"':''}><td>${r.s} string${r.s>1?'s':''} × ${c.n} × 12 V ${c.ah} Ah</td>${r.v.map(t=>`<td class="n">${hm(t)}</td>`).join('')}<td class="n">${hm(r.at)}</td></tr>`).join('')}</tbody></table>`;
+  save();
+}
+function summary(){const c=calc();return[
+ 'UPS & power load summary (demo calculator by Noel Thomas, noel-thomas.com)',
+ ...c.rows.filter(x=>x.t>0).map(x=>`${x.r.name}: ${x.q} × ${x.w} W${x.r.poe?' (PoE)':''} = ${fx(x.t)} W`),
+ `Normal running load ${fx(c.run)} W · design load with ${num(S.spare)}% spare ${fx(c.design)} W · ${fx(c.va/1000,2)} kVA`,
+ `Supply ${fx(c.amps,1)} A ${c.three?'per phase (400 V 3-ph)':'(230 V 1-ph)'} · breaker ${c.mcb?c.mcb+' A':'>630 A'} · heat ${fx(c.btu)} BTU/h`,
+ `UPS ${c.kva?c.kva+' kVA':'>500 kVA'} at ${fx(c.loadPct,1)}% load · ${c.dc} VDC · EOD ${c.eod} V/cell · inverter eff ${fx(c.eff*100)}%`,
+ `Battery current ${fx(c.I,2)} A = ${fx(c.design)} / (${c.eff} × ${c.eod} × ${c.n} × 6)`,
+ `Extended ${fx(c.ext.min)} min: ${c.ext.s} × ${c.n} × 12 V ${c.ah} Ah, ${fx(c.ext.per,2)} A per string → approx. ${hm(c.ext.t)}`,
+ `Normal ${fx(c.nor.min)} min: ${c.nor.s} × ${c.n} × 12 V ${c.ah} Ah, ${fx(c.nor.per,2)} A per string → approx. ${hm(c.nor.t)}`,
+ 'Estimate from typical VRLA-SMF constant-current data at 25 °C; confirm with manufacturer discharge tables.'].join('\n')}
+
+document.addEventListener('input',e=>{const t=e.target,row=t.closest('[data-i]');
+  if(row&&t.dataset.k){S.rows[+row.dataset.i][t.dataset.k]=t.type==='checkbox'?t.checked:t.value;render()}
+  else if(t.dataset.s){S[t.dataset.s]=t.value;render()}});
+document.addEventListener('focusin',e=>{if(e.target.matches('[data-k],[data-s]'))push()});
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id==='add'){push();S.rows.push({name:'New equipment',qty:1,w:10,poe:false});renderRows();render()}
+  else if(t.dataset.del!=null){push();S.rows.splice(+t.dataset.del,1);renderRows();render()}
+  else if(t.id==='reset'){push();S=JSON.parse(JSON.stringify(DEF));renderRows();renderSettings();render()}
+  else if(t.id==='undo'&&hist.length){S=JSON.parse(hist.pop());$('#undo').disabled=!hist.length;renderRows();renderSettings();render()}
+  else if(t.id==='copy'){try{await navigator.clipboard.writeText(summary());t.textContent='Copied'}catch(err){t.textContent='Copy not allowed here'}setTimeout(()=>t.textContent='Copy summary',1800)}});
+renderRows();renderSettings();render();
+}
+</script>
+<script>{const s=()=>{try{parent.postMessage({ntH:Math.ceil(document.documentElement.scrollHeight)},'*')}catch(e){}};addEventListener('load',s);new ResizeObserver(s).observe(document.documentElement);}</script>
+</body>
+</html>

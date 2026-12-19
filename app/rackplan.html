@@ -1,0 +1,1470 @@
+<!doctype html><html><head>
+<meta name="robots" content="noindex, indexifembedded">
+<base target="_top"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>RackPlan DC – Demo · Noel Thomas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky header + tab rail, one working view at a time, edit forms in a slide-up sheet */
+:root{
+  --bg:#EDF0F3; --surface:#FFFFFF; --surface-2:#F5F7F9; --ink:#131922; --muted:#586374; --line:#D2D9E1;
+  --accent:#4136C4; --accent-ink:#FFFFFF; --accent-soft:#E5E3FA;
+  --cold:#08809E; --cold-bg:#DAEEF3; --hot:#C2461F; --hot-bg:#F7E2D8;
+  --ok:#20784A; --ok-bg:#DCEFE2; --warn:#8F5D0C; --warn-bg:#F7ECD0; --err:#B42537; --err-bg:#F7DADF;
+  --f-ui:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E131A; --surface:#171E27; --surface-2:#1D2631; --ink:#E5EAF1; --muted:#94A0B1; --line:#2B3644;
+  --accent:#9A97FF; --accent-ink:#11122A; --accent-soft:#25244A;
+  --cold:#4DC2DD; --cold-bg:#12323C; --hot:#F08A63; --hot-bg:#3A2219;
+  --ok:#5BC27F; --ok-bg:#15301F; --warn:#E3B354; --warn-bg:#352A12; --err:#F2707A; --err-bg:#3B191E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E131A; --surface:#171E27; --surface-2:#1D2631; --ink:#E5EAF1; --muted:#94A0B1; --line:#2B3644;
+  --accent:#9A97FF; --accent-ink:#11122A; --accent-soft:#25244A;
+  --cold:#4DC2DD; --cold-bg:#12323C; --hot:#F08A63; --hot-bg:#3A2219;
+  --ok:#5BC27F; --ok-bg:#15301F; --warn:#E3B354; --warn-bg:#352A12; --err:#F2707A; --err-bg:#3B191E; color-scheme:dark}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:600;letter-spacing:.005em}
+h2{font-size:22px} h3{font-size:16px}
+.mono{font-family:var(--f-mono);font-size:.86em;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+.tnum{font-variant-numeric:tabular-nums}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;letter-spacing:.02em;white-space:nowrap}
+.brand svg{flex:none}
+.hrow .grow{flex:1 1 160px;min-width:0;display:flex;gap:8px;align-items:center}
+.hrow select{flex:1;min-width:0;max-width:360px}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);white-space:nowrap}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:block}
+.sync.ok i{background:var(--ok)} .sync.pend i{background:var(--warn)} .sync.busy i{background:var(--accent)}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;padding:9px 12px 10px;font-weight:500;color:var(--muted);border-bottom:2.5px solid transparent;white-space:nowrap;cursor:pointer;font-size:14.5px;letter-spacing:.02em;text-transform:uppercase}
+.tab[aria-current="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--err);color:var(--surface);font-size:11px;font-family:var(--f-mono);text-align:center;line-height:18px}
+.badge.w{background:var(--warn)}
+
+main{padding-block:18px 80px;display:grid;gap:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.bar .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
+.btn{border:1px solid var(--line);background:var(--surface);padding:7px 12px;border-radius:6px;cursor:pointer;font-weight:500;white-space:nowrap;min-height:36px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn.danger{color:var(--err);border-color:var(--err)}
+.btn.armed{background:var(--err);color:var(--surface);border-color:var(--err)}
+.btn[disabled],.seg button[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:4px 9px;min-height:32px;font-size:13.5px}
+select,input[type=text],input[type=number],textarea{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-height:36px;min-width:0;width:100%}
+textarea{min-height:64px;resize:vertical}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--surface);padding:6px 12px;cursor:pointer;font-weight:500;min-height:34px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+.chip.cold{background:var(--cold-bg);color:var(--cold);border-color:transparent}
+.chip.hot{background:var(--hot-bg);color:var(--hot);border-color:transparent}
+.sw{width:12px;height:12px;border-radius:3px;border:1px solid var(--line);display:inline-block;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--muted)}
+.legend>span{display:inline-flex;gap:6px;align-items:center}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.stat b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.hint{font-size:13px;color:var(--muted)}
+
+.drawing{background:#FFFFFF;border:1px solid var(--line);border-radius:var(--r);padding:8px;overflow-x:auto}
+.drawing svg{display:block;margin:0 auto;height:auto}
+.slot{fill:transparent;cursor:pointer}
+.slot:hover{fill:#4136C422}
+.devhit{cursor:pointer}
+.devhit:hover rect.body{stroke:#4136C4;stroke-width:2}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px}
+.tools .sep{width:1px;align-self:stretch;background:var(--line)}
+.tools select{width:auto;min-height:32px;padding:4px 8px}
+.floorbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:auto;max-height:74vh;-webkit-overflow-scrolling:touch}
+.floorbox svg{display:block}
+#floorSvg [data-act]{cursor:pointer}
+#floorSvg .rk:hover>.hit,#floorSvg .fz:hover>.hit{stroke:var(--accent)}
+.arr #floorSvg [data-kind]{cursor:move;touch-action:none}
+#floorSvg .sel>.hit{stroke:var(--accent);stroke-width:70px;stroke-dasharray:none}
+
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th{text-align:left;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.t tr.click{cursor:pointer}
+.t tr.click:hover td{background:var(--surface-2)}
+.list{display:grid;gap:8px}
+.cab{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;text-align:left;width:100%}
+.cab:hover{border-color:var(--muted)}
+.cab .ends{min-width:0;display:grid;gap:2px}
+.cab .ends span,.cab>.mono{overflow-wrap:anywhere}
+.cab .meta{font-size:13px;color:var(--muted);text-align:right}
+@media (max-width:560px){.cab{grid-template-columns:1fr}.cab .meta{text-align:left}}
+
+.iss{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface)}
+.sev{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.sev.block,.sev.error{background:var(--err-bg);color:var(--err)}
+.sev.warn{background:var(--warn-bg);color:var(--warn)}
+
+.meter{height:8px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.meter span{display:block;height:100%;background:var(--ok)}
+.meter span.w{background:var(--warn)} .meter span.e{background:var(--err)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.prow{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:13px}
+.prow .tnum{text-align:right}
+.xrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.xrow>span:first-child{min-width:150px;font-weight:500}
+.xrow select{width:auto;max-width:100%}
+
+.empty{text-align:center;padding:48px 16px;display:grid;gap:12px;justify-items:center}
+.empty p{max-width:56ch;margin:0;color:var(--muted)}
+.banner{padding:10px 14px;border-radius:var(--r);background:var(--warn-bg);color:var(--warn);font-size:14px}
+
+#sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.scrim{position:absolute;inset:0;background:#0B0F1599}
+.panel{position:relative;background:var(--surface);width:100%;max-width:780px;max-height:92vh;max-height:92dvh;border-radius:14px 14px 0 0;display:flex;flex-direction:column;box-shadow:0 -8px 40px #0004}
+@media (min-width:800px){#sheet{align-items:center}.panel{border-radius:14px;max-height:88vh}}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.pbody{overflow-y:auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 18px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.pfoot{border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:10px;background:var(--surface)}
+.pfoot .acts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.fiss{display:grid;gap:5px;max-height:140px;overflow-y:auto;font-size:13.5px}
+.fiss div{display:flex;gap:8px;align-items:baseline}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}
+legend{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;padding:0;margin-bottom:6px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fg.w2{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+label.f>span{font-weight:500}
+label.chk{display:flex;gap:8px;align-items:center;font-size:14px}
+.pg{display:grid;grid-template-columns:80px 110px minmax(0,1fr) auto;gap:8px;align-items:end}
+@media (max-width:480px){.pg{grid-template-columns:1fr 1fr}}
+.preview{font-family:var(--f-mono);font-size:13px;background:var(--surface-2);border:1px dashed var(--line);border-radius:6px;padding:8px 10px;overflow-wrap:anywhere}
+.tokens{font-size:12px;color:var(--muted);font-family:var(--f-mono);overflow-wrap:anywhere}
+.menu{display:grid;gap:8px}
+.menu button{display:grid;gap:2px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);cursor:pointer}
+.menu button b{font-weight:600}
+.menu button span{color:var(--muted);font-size:13.5px}
+.menu button:hover{border-color:var(--accent)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 6px 24px #0005;font-size:14px}
+#toast button{background:none;border:0;color:var(--accent-soft);font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.05em}
+@media (prefers-reduced-motion:no-preference){.panel{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="wrap hrow">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="1.5" width="16" height="19" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 6h10M6 9.5h10M6 13h10M6 16.5h6" stroke="currentColor" stroke-width="1.6"/></svg>
+      RackPlan DC
+    </div>
+    <div class="grow">
+      <select id="proj" data-chg="proj" aria-label="Plan"></select>
+      <button class="btn sm" data-act="new-proj">New plan</button>
+      <button class="btn sm" data-act="edit-proj" id="btnSettings">Plan settings</button>
+    </div>
+    <span class="sync" id="sync"><i></i><span>Starting…</span></span>
+  </div>
+  <nav class="wrap tabs" id="tabs" aria-label="Views"></nav>
+</header>
+<div class="wrap" style="padding-top:12px"><div class="banner" style="background:var(--accent-soft);color:var(--ink)"><b>Demo version</b> of RackPlan DC, a rack elevation and aisle containment design tool by <a href="https://noel-thomas.com" target="_blank" rel="noopener">Noel Thomas, RCDD® DCDC®</a>. Plans you create stay in your own browser only.</div></div>
+<main class="wrap" id="main"></main>
+<div id="sheet" hidden></div>
+<div id="toast" hidden></div>
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2=n=>String(n).padStart(2,'0');
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=(v,d=0)=>{const x=parseFloat(v);return Number.isFinite(x)?x:d};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const kw=w=>(w/1000).toFixed(2)+' kW';
+const m2=v=>(num(v)/1000).toFixed(2).replace(/\.?0+$/,'');
+const LS_KEY='rackplan.demo.v1';
+const FONT="'IBM Plex Sans Condensed','Arial Narrow',Arial,sans-serif", MONO="'IBM Plex Mono',Consolas,monospace";
+const inClaude=()=>!!(window.claude&&typeof window.claude.use==='function');
+
+/* ---------- reference data ---------- */
+const TYPES={
+  server:{label:'Server',h:2,psu:2,w:450,air:'F2B',kg:22,depth:'full',ports:[{n:4,t:'RJ45',p:'NIC'},{n:2,t:'SFP+',p:'SFP'},{n:1,t:'RJ45',p:'BMC'}]},
+  nvr:{label:'NVR / VMS recording server',h:2,psu:2,w:600,air:'F2B',kg:28,depth:'full',ports:[{n:4,t:'RJ45',p:'NIC'},{n:1,t:'RJ45',p:'BMC'}]},
+  storage:{label:'Storage array',h:2,psu:2,w:700,air:'F2B',kg:30,depth:'full',ports:[{n:4,t:'LC',p:'FC'},{n:2,t:'RJ45',p:'MGT'}]},
+  switch:{label:'Access / ToR switch',h:1,psu:2,w:250,air:'F2B',kg:7,depth:'full',ports:[{n:48,t:'RJ45',p:'Gi'},{n:4,t:'SFP+',p:'Te'},{n:1,t:'RJ45',p:'Con'}]},
+  spine:{label:'Core / spine switch',h:2,psu:2,w:900,air:'F2B',kg:18,depth:'full',ports:[{n:32,t:'QSFP',p:'Hu'},{n:1,t:'RJ45',p:'Mgmt'}]},
+  fw:{label:'Firewall / router',h:1,psu:2,w:300,air:'F2B',kg:9,depth:'full',ports:[{n:8,t:'RJ45',p:'Gi'},{n:4,t:'SFP+',p:'Te'}]},
+  pp_cu:{label:'Patch panel, copper',h:1,psu:0,w:0,air:'none',kg:1.5,depth:'half',ports:[{n:24,t:'RJ45',p:''}]},
+  pp_fo:{label:'Fiber patch panel, LC',h:1,psu:0,w:0,air:'none',kg:2,depth:'half',ports:[{n:24,t:'LC',p:''}]},
+  pp_mpo:{label:'MPO cassette panel',h:1,psu:0,w:0,air:'none',kg:2,depth:'half',ports:[{n:12,t:'MPO',p:''}]},
+  cm:{label:'Horizontal cable manager',h:1,psu:0,w:0,air:'none',kg:1,depth:'half',ports:[]},
+  kvm:{label:'KVM / console',h:1,psu:1,w:40,air:'none',kg:12,depth:'full',ports:[{n:1,t:'RJ45',p:'Net'}]},
+  shelf:{label:'Shelf',h:1,psu:0,w:0,air:'none',kg:3,depth:'full',ports:[]},
+  blank:{label:'Blanking panel',h:1,psu:0,w:0,air:'none',kg:0.5,depth:'half',ports:[]},
+  other:{label:'Other equipment',h:1,psu:1,w:100,air:'F2B',kg:5,depth:'full',ports:[]}
+};
+const PASSIVE=['pp_cu','pp_fo','pp_mpo','cm','shelf','blank'];
+const TCOL={server:'#DCE5F6',nvr:'#D3ECF1',storage:'#E3DCF4',switch:'#D8EFE1',spine:'#C9E8D5',fw:'#F4D9D6',pp_cu:'#FFF0C6',pp_fo:'#FBE0CF',pp_mpo:'#F5D8E7',cm:'#E4E6EA',kvm:'#ECE8DA',shelf:'#EEEEEE',blank:'#F3F4F6',other:'#EFEFEF'};
+const PORTT=['RJ45','LC','MPO','SFP+','QSFP'];
+const MEDIA={
+  'Cat6A S/FTP patch cord':{ports:['RJ45']},
+  'Cat6 U/UTP patch cord':{ports:['RJ45']},
+  'OM4 LC-LC duplex':{ports:['LC','SFP+','QSFP']},
+  'OM5 LC-LC duplex':{ports:['LC','SFP+','QSFP']},
+  'OS2 LC-LC duplex':{ports:['LC','SFP+','QSFP']},
+  'OM4 MPO-12 trunk':{ports:['MPO','QSFP']},
+  'OS2 MPO-12 trunk':{ports:['MPO','QSFP']},
+  'DAC twinax':{ports:['SFP+','QSFP'],same:true},
+  'AOC':{ports:['SFP+','QSFP'],same:true}
+};
+const CCOL={Blue:'#2F6FD6',Yellow:'#E9C420',Grey:'#8B929B',Green:'#2E9B57',Red:'#D23A3A',White:'#F4F4F4',Orange:'#EE8A2A',Purple:'#7F4FC9',Black:'#1C1C1C',Aqua:'#2FC1D1',Violet:'#B66BE0',Lime:'#9BCB3B'};
+const CAGE_COL={'#2F6FD6':'Blue','#2E9B57':'Green','#D23A3A':'Red','#E07B1F':'Orange','#7F4FC9':'Purple','#0A8A9E':'Teal','#B8860B':'Gold','#C2185B':'Magenta'};
+const STD_LEN=[0.5,1,1.5,2,3,5,7,10,15,20,25,30,40,50,75,100];
+const PDU_PRESET={'1ph32':{v:230,a:32,ph:1,label:'1-phase 230 V 32 A'},'1ph16':{v:230,a:16,ph:1,label:'1-phase 230 V 16 A'},'3ph16':{v:400,a:16,ph:3,label:'3-phase 400 V 16 A'},'3ph32':{v:400,a:32,ph:3,label:'3-phase 400 V 32 A'}};
+const FACING=[[0,'Front faces down ↓'],[90,'Front faces left ←'],[180,'Front faces up ↑'],[270,'Front faces right →']];
+const FACE_N={0:'Down',90:'Left',180:'Up',270:'Right'};
+const VIEWS=[['floor','Floor'],['elev','Elevation'],['cable','Cabling'],['power','Power'],['checks','Checks'],['export','Export']];
+const DEF_TAGS={rack:'{room}.{row}{pos:2}',device:'{rack}-U{u:2}',port:'{device}:{port}',cable:'C{no:4}',cableEnd:'{cable} {near} / {far}',pdu:'{rack}-PDU{side}',outlet:'{pdu}:{outlet:2}'};
+const TAG_TOKENS={rack:['room','site','row','pos','cage','customer'],device:['rack','u','top','name','row','pos','room','cage','customer','asset'],port:['device','port','rack','name'],cable:['no','room'],cableEnd:['cable','near','far'],pdu:['rack','side','row','pos','room'],outlet:['pdu','outlet']};
+const TAG_LABEL={rack:'Rack',device:'Equipment',port:'Port',cable:'Patch cord number',cableEnd:'Patch cord end label',pdu:'PDU',outlet:'PDU outlet / power cord'};
+const DEF_DEFAULTS={u:42,width:600,depth:1200,kw:6,kg:1200,pdu:'1ph32',out:24};
+
+/* ---------- state ---------- */
+const S={projects:{},data:{},pid:null,queue:[],db:null,dl:null,readOnly:false,cloudOk:false,cloudSlow:false,syncing:false,
+  view:'floor',rackId:null,face:'both',cabRack:'',expRow:'',expCage:'',form:null,armed:null,ver:0,undo:null,
+  arrange:false,sel:[],multi:false,zoom:0.05,snap:100,colorBy:'load',fmt:'pdf',paper:'a3',drag:null,migrated:{},exporting:false};
+const P=()=>S.projects[S.pid]||null;
+function dataFor(pid){return S.data[pid]||(S.data[pid]={racks:{},devices:{},cables:{}})}
+const D=()=>dataFor(S.pid);
+
+function loadCache(){
+  try{const c=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(c){
+    S.projects=c.projects||{};S.data=c.data||{};S.queue=c.queue||[];S.pid=c.pid||null;
+    const u=c.ui||{};['view','rackId','face','cabRack','zoom','colorBy','fmt','paper','snap'].forEach(k=>{if(u[k]!=null)S[k]=u[k]});}
+  }catch(e){}
+  if(!S.projects[S.pid])S.pid=Object.keys(S.projects)[0]||null;
+}
+let cacheT=0;
+function saveCache(){clearTimeout(cacheT);cacheT=setTimeout(()=>{try{localStorage.setItem(LS_KEY,JSON.stringify({projects:S.projects,data:S.data,queue:S.queue,pid:S.pid,ui:{view:S.view,rackId:S.rackId,face:S.face,cabRack:S.cabRack,zoom:S.zoom,colorBy:S.colorBy,fmt:S.fmt,paper:S.paper,snap:S.snap}}))}catch(e){}},250)}
+
+/* ---------- writes: local first, queued for the cloud ---------- */
+const pathOf=(kind,pid,id)=>kind==='project'?`projects/${pid}`:`projects/${pid}/${kind}/${id}`;
+function enqueue(op){S.queue=S.queue.filter(q=>q.path!==op.path);if(S.db||inClaude())S.queue.push(op);S.ver++;saveCache();flush()}
+function put(kind,id,data,pid=S.pid){
+  if(S.readOnly){toast('You have view-only access to this plan.');return false}
+  data=Object.assign({},data,{updatedAt:Date.now()});
+  if(kind==='project')S.projects[pid]=data;else dataFor(pid)[kind][id]=data;
+  enqueue({path:pathOf(kind,pid,id),kind,pid,id,op:'set',data});return true;
+}
+function del(kind,id,pid=S.pid){
+  if(S.readOnly){toast('You have view-only access to this plan.');return false}
+  if(kind==='project'){delete S.projects[pid]}else delete dataFor(pid)[kind][id];
+  enqueue({path:pathOf(kind,pid,id),kind,pid,id,op:'delete'});return true;
+}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:'unavailable',message:'timeout'}),ms))]);
+let retryT=0;
+async function flush(){
+  renderSync();
+  if(!S.db||S.syncing||!S.queue.length)return;
+  S.syncing=true;renderSync();
+  while(S.queue.length&&S.db){
+    const op=S.queue[0];
+    try{const ref=S.db.doc(op.path);
+      await withTimeout(op.op==='set'?ref.set(op.data):ref.delete(),20000);
+      const i=S.queue.indexOf(op);if(i>=0)S.queue.splice(i,1);
+    }catch(e){const c=e&&e.code;
+      if(c==='invalid_argument'||c==='transform_error'){const i=S.queue.indexOf(op);if(i>=0)S.queue.splice(i,1);toast('One change could not be saved to the cloud: '+(e.message||c));continue}
+      if(c==='quota_exceeded'){toast('Cloud storage for this app is full. Delete unused plans, then edits will sync again.');break}
+      if(c==='revoked'||c==='not_granted'||c==='capability_disabled'||c==='capability_removed'){S.db=null;break}
+      clearTimeout(retryT);retryT=setTimeout(flush,8000);break;
+    }
+  }
+  S.syncing=false;saveCache();renderSync();
+}
+
+/* ---------- cloud reads ---------- */
+let unsubs=[];
+function applyColl(kind,pid,snap){
+  const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=clone(v)});
+  S.queue.forEach(q=>{if(q.kind!==kind)return;if(kind!=='project'&&q.pid!==pid)return;
+    if(q.op==='set')m[q.id]=q.data;else delete m[q.id]});
+  if(kind==='project')S.projects=m;else dataFor(pid)[kind]=m;
+  if(!snap.metadata.fromCache){S.cloudOk=true;S.cloudSlow=false;clearTimeout(S.loadT)}
+  S.ver++;saveCache();scheduleRender();setTimeout(migrateLegacy,0);
+}
+function dbErr(e,resub){
+  const c=e&&e.code;
+  if(c==='revoked'||c==='not_granted'){S.db=null;renderSync();return}
+  if(c==='unavailable'&&resub)setTimeout(resub,5000);
+}
+function subscribeProjects(){
+  if(!S.db)return;
+  try{S.unsubP&&S.unsubP()}catch(e){}
+  S.unsubP=S.db.collection('projects').onSnapshot(s=>{applyColl('project',null,s);
+    if(!S.projects[S.pid]){const first=Object.keys(S.projects)[0]||null;if(first!==S.pid){S.pid=first;subscribeProject()}}
+  },e=>dbErr(e,subscribeProjects));
+}
+function subscribeProject(){
+  unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];
+  if(!S.db||!S.pid)return;const pid=S.pid;
+  ['racks','devices','cables'].forEach(k=>{
+    unsubs.push(S.db.collection(`projects/${pid}/${k}`).onSnapshot(s=>{if(pid===S.pid)applyColl(k,pid,s)},e=>dbErr(e,subscribeProject)));
+  });
+}
+
+/* ---------- floor geometry (mm) ---------- */
+function rr(r){const w=num(r.width,600),d=num(r.depth,1200);const v=num(r.rot)%180===0;return {x:num(r.x),y:num(r.y),w:v?w:d,h:v?d:w}}
+const inter=(a,b)=>a.x<b.x+b.w-1&&b.x<a.x+a.w-1&&a.y<b.y+b.h-1&&b.y<a.y+a.h-1;
+const inside=(p,z)=>p[0]>z.x&&p[0]<z.x+z.w&&p[1]>z.y&&p[1]<z.y+z.h;
+const frontVec=r=>({0:[0,1],90:[-1,0],180:[0,-1],270:[1,0]})[num(r.rot)%360]||[0,1];
+function probe(r,dist,back){const q=rr(r);const [fx,fy]=frontVec(r);const s=back?-1:1;const half=(fx?q.w:q.h)/2;return [q.x+q.w/2+s*fx*(half+dist),q.y+q.h/2+s*fy*(half+dist)]}
+function cageOf(r){const p=P();if(!p||!r)return null;const q=rr(r);const c=[q.x+q.w/2,q.y+q.h/2];return (p.cages||[]).find(k=>inside(c,k))||null}
+function extents(onlyItems){
+  const p=P();const f=p.floor||{w:12000,h:9000};let a=onlyItems?null:{x0:0,y0:0,x1:f.w,y1:f.h};
+  const add=q=>{if(!a){a={x0:q.x,y0:q.y,x1:q.x+q.w,y1:q.y+q.h};return}a.x0=Math.min(a.x0,q.x);a.y0=Math.min(a.y0,q.y);a.x1=Math.max(a.x1,q.x+q.w);a.y1=Math.max(a.y1,q.y+q.h)};
+  Object.values(D().racks).forEach(r=>add(rr(r)));(p.zones||[]).forEach(add);(p.cages||[]).forEach(add);return a;
+}
+function freeSpot(){const e=extents(true);return {x:1200,y:e?Math.ceil((e.y1+1200)/100)*100:1200}}
+
+/* ---------- tagging ---------- */
+function fmt(tpl,v){return String(tpl).replace(/\{(\w+)(?::(\d))?\}/g,(m,k,p)=>{if(!(k in v))return m;let x=v[k]==null?'':String(v[k]);if(p&&/^\d+$/.test(x))x=x.padStart(+p,'0');return x})}
+function tplErrors(kind,tpl){const e=[];const t=String(tpl??'');if(!t.trim())e.push('cannot be empty');
+  const bad=[...t.matchAll(/\{(\w+)(?::\d)?\}/g)].map(m=>m[1]).filter(k=>!TAG_TOKENS[kind].includes(k));
+  if(bad.length)e.push('uses unknown field '+[...new Set(bad)].map(b=>'{'+b+'}').join(', '));
+  if(/[{}]/.test(t.replace(/\{\w+(?::\d)?\}/g,'')))e.push('has an unmatched { or }');return e}
+const tags=()=>Object.assign({},DEF_TAGS,P()?.tags||{});
+function rackTag(r){if(!r)return '?';const own=String(r.tag||'').trim();if(own)return own;const p=P()||{};const c=cageOf(r);
+  return fmt(tags().rack,{room:p.room||'',site:p.site||'',row:r.row,pos:r.pos,cage:c?.name||'',customer:c?.customer||''})}
+function devTag(d){if(!d)return '?';const own=String(d.tag||'').trim();if(own)return own;const r=D().racks[d.rack];const c=cageOf(r);
+  return fmt(tags().device,{rack:rackTag(r),u:d.u,top:num(d.u)+num(d.h)-1,name:d.name,row:r?.row,pos:r?.pos,room:P()?.room,cage:c?.name||'',customer:c?.customer||'',asset:d.asset||''})}
+const pLabel=(g,gi,n)=>g.p?g.p+n:(gi?String.fromCharCode(65+gi):'')+pad2(n);
+function portInfo(did,k){
+  const d=D().devices[did];if(!d||!k)return null;const [g,n]=String(k).split('.').map(Number);const grp=(d.ports||[])[g];
+  if(!grp||n<1||n>num(grp.n))return null;return {t:grp.t,label:pLabel(grp,g,n)};
+}
+function portTag(did,k){const d=D().devices[did];const pi=portInfo(did,k);if(!d||!pi)return '(missing port)';
+  return fmt(tags().port,{device:devTag(d),port:pi.label,rack:rackTag(D().racks[d.rack]),name:d.name})}
+const cabNo=c=>String(c.tag||'').trim()||fmt(tags().cable,{no:c.no,room:P()?.room});
+const cabEnd=(c,near,far)=>fmt(tags().cableEnd,{cable:cabNo(c),near,far});
+const pduName=(r,f)=>fmt(tags().pdu,{rack:rackTag(r),side:f,row:r?.row,pos:r?.pos,room:P()?.room});
+const outletTag=(r,f,o)=>fmt(tags().outlet,{pdu:pduName(r,f),outlet:o});
+function portsOf(d){const out=[];(d.ports||[]).forEach((g,gi)=>{for(let n=1;n<=num(g.n);n++)out.push({k:gi+'.'+n,t:g.t,label:pLabel(g,gi,n)})});return out}
+
+/* ---------- queries ---------- */
+function devsIn(rid){return Object.entries(D().devices).filter(([,d])=>d.rack===rid).sort((a,b)=>num(b[1].u)-num(a[1].u))}
+const rowCmp=(a,b)=>String(a.row).localeCompare(String(b.row),undefined,{numeric:true})||num(a.pos)-num(b.pos);
+function racksSorted(){return Object.entries(D().racks).sort((a,b)=>rowCmp(a[1],b[1]))}
+function rowsList(){return [...new Set(racksSorted().map(([,r])=>String(r.row)))]}
+function racksInCage(c){return racksSorted().filter(([,r])=>cageOf(r)?.id===c.id)}
+function portUse(excl){const m=new Map();for(const [cid,c] of Object.entries(D().cables)){if(cid===excl)continue;for(const e of [c.a,c.b])if(e&&e.d)m.set(e.d+'|'+e.k,c)}return m}
+function pduCap(p){return p?num(p.v)*num(p.a)*(num(p.ph)===3?Math.sqrt(3):1):0}
+function rackPower(rid){
+  let total=0,An=0,Bn=0,Af=0,Bf=0;
+  devsIn(rid).forEach(([,d])=>{const w=num(d.w);if(!w||!num(d.psu))return;total+=w;const a=!!num(d.oa),b=!!num(d.ob);
+    if(a&&b){An+=w/2;Bn+=w/2;Af+=w;Bf+=w}else if(a){An+=w;Af+=w}else if(b){Bn+=w;Bf+=w}});
+  const r=D().racks[rid];return {total,An,Bn,Af,Bf,capA:pduCap(r?.pdus?.A),capB:pduCap(r?.pdus?.B)};
+}
+function estLen(a,b){
+  if(!a||!b)return null;const X=D();const da=X.devices[a.d],db_=X.devices[b.d];if(!da||!db_)return null;
+  const ra=X.racks[da.rack],rb=X.racks[db_.rack];if(!ra||!rb)return null;const U=0.0445;let L;
+  if(da.rack===db_.rack)L=Math.abs(num(da.u)-num(db_.u))*U+0.6;
+  else{const qa=rr(ra),qb=rr(rb);
+    L=(num(ra.u)-num(da.u))*U+0.5+(num(rb.u)-num(db_.u))*U+0.5+(Math.abs(qa.x+qa.w/2-qb.x-qb.w/2)+Math.abs(qa.y+qa.h/2-qb.y-qb.h/2))/1000}
+  return Math.round(L*1.15*10)/10;
+}
+const stdLen=e=>STD_LEN.find(x=>x>=e)||Math.ceil(e);
+const compat=(m,ta,tb)=>{const x=MEDIA[m];return !!x&&x.ports.includes(ta)&&x.ports.includes(tb)&&(!x.same||ta===tb)};
+function openFrontU(rid){
+  const r=D().racks[rid];if(!r)return 0;const occ=new Array(num(r.u)+1).fill(false);
+  devsIn(rid).forEach(([,d])=>{if(d.face==='front'||d.depth==='full')for(let k=num(d.u);k<num(d.u)+num(d.h);k++)occ[k]=true});
+  let n=0;for(let k=1;k<=num(r.u);k++)if(!occ[k])n++;return n;
+}
+
+/* ---------- legacy (v1 pod layout) migration ---------- */
+function migrateLegacy(){
+  const p=P();if(!p||num(p.v)>=2||!Array.isArray(p.pods)||S.readOnly||S.migrated[S.pid])return;
+  if(S.db&&!S.cloudOk)return;
+  const X=D();const need=p.pods.reduce((s,pd)=>s+num(pd.n)*(pd.rows||[]).length,0);
+  if(Object.keys(X.racks).length<need)return;
+  S.migrated[S.pid]=true;
+  const np=clone(p);np.v=2;np.tags={...DEF_TAGS};np.zones=[];np.cages=[];np.defaults=np.defaults||{...DEF_DEFAULTS};
+  let y=1200,maxX=2400;
+  p.pods.forEach(pd=>{const racks=Object.entries(X.racks).filter(([,r])=>r.pod===pd.id);
+    const dep=Math.max(1200,...racks.map(([,r])=>num(r.depth,1200)));const ai=Math.round(num(pd.aisle,1.2)*1000);let podX=1200;
+    (pd.rows||[]).forEach((row,ri)=>{let x=1200;racks.filter(([,r])=>r.row===row).sort((a,b)=>a[1].pos-b[1].pos).forEach(([id,r])=>{
+      const rot=((ri===0)===(pd.cont==='cold'))?0:180;const nr={...r,x,y:y+(ri?dep+ai:0),rot,tag:r.tag||''};delete nr.pod;delete nr.updatedAt;put('racks',id,nr);x+=num(r.width,600)});podX=Math.max(podX,x)});
+    np.zones.push({id:uid('z'),type:pd.cont==='hot'?'hot':'cold',label:pd.name||'',x:1200,y:y+dep,w:podX-1200,h:ai});maxX=Math.max(maxX,podX);y+=2*dep+ai+2400;});
+  delete np.pods;delete np.updatedAt;np.floor={w:Math.ceil((maxX+1200)/600)*600,h:Math.max(6000,Math.ceil((y-1200)/600)*600)};
+  put('project',S.pid,np);scheduleRender();
+}
+
+/* ---------- validation ---------- */
+function devIssues(d,id,form){
+  const I=[],X=D(),r=X.racks[d.rack];const B=m=>I.push({sev:'block',msg:m}),E=m=>I.push({sev:'error',msg:m}),W=m=>I.push({sev:'warn',msg:m});
+  if(!String(d.name||'').trim())B('Give the device a name or hostname.');
+  if(!r){B('Choose the rack this device goes in.');return I}
+  const u=num(d.u),h=num(d.h),ru=num(r.u);
+  if(!(h>=1&&h<=ru&&Number.isInteger(h)))B(`Height must be a whole number from 1 to ${ru} U.`);
+  else if(!(u>=1&&Number.isInteger(u)))B('Lowest U position must be a whole number, 1 or more.');
+  else if(u+h-1>ru)B(`It runs past the top of the rack (U${ru}). Use U${ru-h+1} or lower.`);
+  else for(const [oid,o] of devsIn(d.rack)){if(oid===id)continue;const ou=num(o.u),oh=num(o.h);
+    if(u<=ou+oh-1&&ou<=u+h-1&&(o.face===d.face||o.depth==='full'||d.depth==='full'))
+      B(`Clashes with ${o.name} (${devTag(o)}, U${ou}–U${ou+oh-1}${o.face!==d.face?', '+o.face+'-mounted':''}).`)}
+  ['A','B'].forEach(f=>{const k=f==='A'?'oa':'ob';const o=num(d[k]);if(!o)return;const pdu=r.pdus?.[f];
+    if(!pdu){B(`This rack has no PDU ${f}.`);return}
+    if(o<1||o>num(pdu.out)||!Number.isInteger(o))B(`PDU ${f} has outlets 1–${pdu.out}; outlet ${o} does not exist.`);
+    else for(const [oid,x] of devsIn(d.rack)){if(oid!==id&&num(x[k])===o){B(`PDU ${f} outlet ${pad2(o)} already feeds ${x.name}.`);break}}});
+  const psu=num(d.psu),fa=!!num(d.oa),fb=!!num(d.ob);
+  if(psu===1&&fa&&fb)B('A single power supply can use only one outlet. Clear PDU A or PDU B.');
+  if(psu>=2&&fa!==fb)W(`Has ${psu} power supplies but is fed only from PDU ${fa?'A':'B'}. Connect PDU ${fa?'B':'A'} for A+B redundancy.`);
+  if(psu>=1&&!fa&&!fb)W('Not connected to a PDU outlet yet.');
+  if(psu>0&&!(num(d.w)>0))W('Enter the typical power draw in watts so PDU and rack loads are correct.');
+  if(psu===0&&(fa||fb))W('Outlets are assigned but power supplies is set to 0.');
+  if(d.air&&d.air!=='none'&&((d.face==='front')!==(d.air==='F2B')))
+    E(`Airflow is reversed: ${d.face}-mounted with ${d.air==='F2B'?'front-to-back':'back-to-front'} airflow draws air from the hot side. Change the airflow or the mounting face.`);
+  (d.ports||[]).forEach((g,i)=>{if(!(num(g.n)>=1&&num(g.n)<=256&&Number.isInteger(num(g.n))))B(`Port group ${i+1}: enter 1 to 256 ports.`)});
+  if(id)for(const c of Object.values(X.cables))for(const e of [c.a,c.b]){if(!e||e.d!==id)continue;const [g,n]=String(e.k).split('.').map(Number);const grp=(d.ports||[])[g];
+    if(!grp||n>num(grp.n)){B(`Cable ${cabNo(c)} uses a port this change removes. Delete that cable first.`)}}
+  if(form){
+    const tg=devTag(d);for(const [oid,o] of Object.entries(X.devices)){if(oid!==id&&devTag(o)===tg){B(`Tag ${tg} is already used by ${o.name}. Enter a custom tag (for example add R for a rear-mounted unit).`);break}}
+    const others=devsIn(d.rack).filter(([oid])=>oid!==id);
+    const tw=others.reduce((s,[,o])=>s+(num(o.psu)?num(o.w):0),0)+(psu?num(d.w):0);
+    if(num(r.kw)&&tw>num(r.kw)*1000)W(`Rack load would be ${kw(tw)}, above the ${r.kw} kW design load.`);
+    const tk=others.reduce((s,[,o])=>s+num(o.kg),0)+num(d.kg);
+    if(num(r.kg)&&tk>num(r.kg))W(`Rack equipment weight would be ${tk.toFixed(0)} kg, above the ${r.kg} kg rating.`);
+  }
+  return I;
+}
+function rackIssues(rid){
+  const r=D().racks[rid],I=[];if(!r)return I;const pw=rackPower(rid);
+  [['A','B',pw.capA,pw.An,pw.Af],['B','A',pw.capB,pw.Bn,pw.Bf]].forEach(([f,o,cap,n,fl])=>{
+    const der=cap*0.8;
+    if(fl>cap)I.push({sev:'error',msg:`If feed ${o} fails, PDU ${f} must carry ${kw(fl)}, above its ${kw(cap)} rating. Reduce load or upsize the PDUs.`});
+    else if(fl>der)I.push({sev:'warn',msg:`If feed ${o} fails, PDU ${f} runs at ${Math.round(fl/cap*100)}% (${kw(fl)}), above the 80% continuous limit of ${kw(der)}.`});
+    else if(n>der)I.push({sev:'warn',msg:`PDU ${f} normal load ${kw(n)} is above the 80% limit of ${kw(der)}.`});
+  });
+  if(r.pdus?.A?.feed&&r.pdus.A.feed.trim().toLowerCase()===String(r.pdus?.B?.feed||'').trim().toLowerCase())
+    I.push({sev:'warn',msg:'PDU A and PDU B are on the same upstream feed, so the rack has no power redundancy.'});
+  if(num(r.kw)&&pw.total>num(r.kw)*1000)I.push({sev:'warn',msg:`IT load ${kw(pw.total)} is above the ${r.kw} kW design load for this rack.`});
+  const kg=devsIn(rid).reduce((s,[,d])=>s+num(d.kg),0);
+  if(num(r.kg)&&kg>num(r.kg))I.push({sev:'warn',msg:`Equipment weight ${kg.toFixed(0)} kg is above the ${r.kg} kg rating.`});
+  const open=openFrontU(rid);
+  if(open&&devsIn(rid).length)I.push({sev:'warn',msg:`${open} U open at the front. Fit blanking panels so air cannot bypass the containment.`});
+  return I;
+}
+function floorIssues(){
+  const L=[],p=P(),R=Object.entries(D().racks).map(([id,r])=>[id,r,rr(r)]);
+  for(let i=0;i<R.length;i++){const [id,r,a]=R[i];
+    for(let j=i+1;j<R.length;j++)if(inter(a,R[j][2]))L.push({sev:'error',rack:id,msg:`Overlaps ${rackTag(R[j][1])} on the floor plan.`});
+    const fp=[probe(r,300),probe(r,900)];const blk=R.find(([oid,,b])=>oid!==id&&fp.some(pt=>inside(pt,b)));
+    if(blk)L.push({sev:'error',rack:id,msg:`Front is blocked by ${rackTag(blk[1])}. Leave at least 1.0 m clear in front.`});
+    const bp=probe(r,250,true);const bb=R.find(([oid,,b])=>oid!==id&&inside(bp,b));
+    if(bb)L.push({sev:'warn',rack:id,msg:`Rear is against ${rackTag(bb[1])}. Leave rear access for cabling and PDUs.`});
+    (p.zones||[]).forEach(z=>{
+      if(z.type==='hot'&&inside(probe(r,300),z))L.push({sev:'error',rack:id,msg:'Front faces into the hot aisle containment. Rotate the rack 180°.'});
+      if(z.type==='cold'&&inside(probe(r,300,true),z))L.push({sev:'error',rack:id,msg:'Rear exhausts into the cold aisle containment. Rotate the rack 180°.'});
+      if(inter(a,z))L.push({sev:'warn',rack:id,msg:`Sits inside the ${z.type} aisle containment area. Move the rack or resize the zone.`})});
+    (p.cages||[]).forEach(c=>{if(inter(a,c)&&!(a.x>=c.x&&a.y>=c.y&&a.x+a.w<=c.x+c.w&&a.y+a.h<=c.y+c.h))L.push({sev:'warn',rack:id,msg:`Straddles the ${c.name} cage boundary.`})});
+    const f=p.floor;if(f&&(a.x<0||a.y<0||a.x+a.w>f.w||a.y+a.h>f.h))L.push({sev:'warn',rack:id,msg:'Sits outside the room outline. Move it or enlarge the room in Plan settings.'});
+  }
+  return L;
+}
+function cableIssues(c,id){
+  const I=[];const B=m=>I.push({sev:'block',msg:m});
+  const pa=c.a?.d&&portInfo(c.a.d,c.a.k),pb=c.b?.d&&portInfo(c.b.d,c.b.k);
+  if(!c.a?.d||!c.a?.k)B('Choose the end A device and port.');else if(!pa)B('End A port no longer exists. Pick another port.');
+  if(!c.b?.d||!c.b?.k)B('Choose the end B device and port.');else if(!pb)B('End B port no longer exists. Pick another port.');
+  if(pa&&pb){
+    if(c.a.d===c.b.d&&c.a.k===c.b.k)B('Both ends point at the same port.');
+    const used=portUse(id);const ua=used.get(c.a.d+'|'+c.a.k),ub=used.get(c.b.d+'|'+c.b.k);
+    if(ua)B(`End A port already has cable ${cabNo(ua)}.`);if(ub)B(`End B port already has cable ${cabNo(ub)}.`);
+    if(!MEDIA[c.media])B('Choose a cable type.');else if(!compat(c.media,pa.t,pb.t))B(`${c.media} cannot connect a ${pa.t} port to a ${pb.t} port.`);
+    if(!(num(c.len)>0))B('Enter the cable length in metres.');
+    else{const e=estLen(c.a,c.b);if(e&&num(c.len)<e)I.push({sev:'warn',msg:`${c.len} m may be short. Estimated route is ${e} m; ${stdLen(e)} m is the next standard length.`})}
+  }
+  return I;
+}
+let issMemo={ver:-1,pid:null,list:[]};
+function allIssues(){
+  if(issMemo.ver===S.ver&&issMemo.pid===S.pid)return issMemo.list;
+  const L=[];const X=D();
+  for(const [rid] of racksSorted()){
+    rackIssues(rid).forEach(i=>L.push({...i,rack:rid}));
+    devsIn(rid).forEach(([id,d])=>devIssues(d,id,false).forEach(i=>L.push({...i,sev:i.sev==='block'?'error':i.sev,rack:rid,dev:id})));
+  }
+  floorIssues().forEach(i=>L.push(i));
+  for(const [id,d] of Object.entries(X.devices))if(!X.racks[d.rack])L.push({sev:'error',msg:`${d.name} is not in any rack.`,dev:id});
+  const rt={},rp={};for(const [id,r] of racksSorted()){const t=rackTag(r);if(rt[t])L.push({sev:'error',rack:id,msg:`Rack tag ${t} is used twice. Give one a custom tag.`});rt[t]=1;
+    const k=r.row+'#'+r.pos;if(rp[k])L.push({sev:'error',rack:id,msg:`Two racks are numbered row ${r.row} position ${r.pos}.`});rp[k]=1}
+  const dt={};for(const [id,d] of Object.entries(X.devices)){const t=devTag(d);if(dt[t])L.push({sev:'error',dev:id,rack:d.rack,msg:`Equipment tag ${t} is also used by ${dt[t]}. Give one a custom tag.`});else dt[t]=d.name}
+  const seen={};
+  for(const [cid,c] of Object.entries(X.cables)){
+    cableIssues(c,cid).forEach(i=>L.push({...i,sev:i.sev==='block'?'error':i.sev,cable:cid}));
+    const t=cabNo(c);if(seen[t])L.push({sev:'warn',msg:`Cable tag ${t} is used twice. Renumber one of them.`,cable:cid});seen[t]=1;
+  }
+  issMemo={ver:S.ver,pid:S.pid,list:L};return L;
+}
+
+/* ---------- drawing (paper sheet, literal ink colours) ---------- */
+const UP=20;
+function drawRack(rid,face,ox,oy,interactive){
+  const X=D(),r=X.racks[rid];const ru=num(r.u);
+  const fw=num(r.width)>=800?300:236,iw=172,rw=12,ix=ox+(fw-iw)/2,top=oy+34,H=ru*UP;
+  let s='';
+  s+=`<text x="${ox+fw/2}" y="${oy+13}" text-anchor="middle" font-family="${MONO}" font-size="13" font-weight="500" fill="#131922">${esc(rackTag(r))}</text>`;
+  s+=`<text x="${ox+fw/2}" y="${oy+27}" text-anchor="middle" font-family="${FONT}" font-size="10.5" fill="#586374" letter-spacing=".8">${face==='front'?'FRONT':'REAR'} · ${ru}U · ${r.width}W × ${r.depth}D</text>`;
+  s+=`<rect x="${ox}" y="${top-8}" width="${fw}" height="${H+16}" fill="#F7F8FA" stroke="#131922" stroke-width="2"/>`;
+  s+=`<rect x="${ix-rw}" y="${top}" width="${rw}" height="${H}" fill="#CDD2D9" stroke="#131922" stroke-width=".7"/>`;
+  s+=`<rect x="${ix+iw}" y="${top}" width="${rw}" height="${H}" fill="#CDD2D9" stroke="#131922" stroke-width=".7"/>`;
+  for(let k=1;k<=ru;k++){const y=top+(ru-k)*UP;
+    s+=`<line x1="${ix}" y1="${y+UP}" x2="${ix+iw}" y2="${y+UP}" stroke="#E1E4E9" stroke-width=".6"/>`;
+    s+=`<text x="${ix-rw/2}" y="${y+UP/2+3}" text-anchor="middle" font-family="${MONO}" font-size="7.5" fill="#3A4250">${k}</text>`;
+    s+=`<text x="${ix+iw+rw/2}" y="${y+UP/2+3}" text-anchor="middle" font-family="${MONO}" font-size="7.5" fill="#3A4250">${k}</text>`;
+  }
+  const occ=new Array(ru+1).fill(false);
+  devsIn(rid).forEach(([id,d])=>{
+    const u=num(d.u),h=num(d.h);if(u<1||u+h-1>ru)return;
+    const mine=d.face===face,ghost=!mine&&d.depth==='full';if(!mine&&!ghost)return;
+    for(let k=u;k<u+h;k++)occ[k]=true;
+    const y=top+(ru-(u+h-1))*UP+0.5,hh=h*UP-1;
+    const fill=ghost?'url(#hatch)':(TCOL[d.type]||'#EEE');
+    s+=`<g${interactive?` class="devhit" data-act="edit-dev" data-id="${id}"`:''}>`;
+    s+=`<rect class="body" x="${ix+0.5}" y="${y}" width="${iw-1}" height="${hh}" fill="${fill}" stroke="${ghost?'#9AA3AF':'#2B3340'}" stroke-width="${ghost?.8:1}"/>`;
+    if(d.type==='blank'&&!ghost){s+=`<line x1="${ix+6}" y1="${y+hh/2}" x2="${ix+iw-6}" y2="${y+hh/2}" stroke="#B5BCC6" stroke-width="1" stroke-dasharray="3 3"/>`}
+    const nm=String(d.name||'');const maxc=26;const name=nm.length>maxc?nm.slice(0,maxc-1)+'…':nm;
+    const tc=ghost?'#7B8492':'#131922';const tg=devTag(d);const tgs=tg.length>30?tg.slice(0,29)+'…':tg;
+    if(h===1){
+      s+=`<text x="${ix+6}" y="${y+13}" font-family="${FONT}" font-size="10" fill="${tc}"${ghost?' font-style="italic"':''}>${esc(ghost?'rear of '+name:name)}</text>`;
+      if(!ghost)s+=`<text x="${ix+iw-5}" y="${y+13}" text-anchor="end" font-family="${MONO}" font-size="7.5" fill="#4A5361">U${pad2(u)}</text>`;
+    }else{
+      s+=`<text x="${ix+6}" y="${y+14}" font-family="${FONT}" font-size="11" font-weight="600" fill="${tc}"${ghost?' font-style="italic"':''}>${esc(ghost?'rear of '+name:name)}</text>`;
+      s+=`<text x="${ix+6}" y="${y+26}" font-family="${MONO}" font-size="7.8" fill="${ghost?'#8A929E':'#3D4553'}">${esc(tgs)}</text>`;
+      if(!ghost&&num(d.psu)&&h>=2)s+=`<text x="${ix+iw-5}" y="${y+14}" text-anchor="end" font-family="${MONO}" font-size="7.5" fill="#4A5361">${num(d.w)}W</text>`;
+    }
+    s+='</g>';
+  });
+  if(interactive)for(let k=1;k<=ru;k++)if(!occ[k]){const y=top+(ru-k)*UP;s+=`<rect class="slot" data-act="add-dev" data-u="${k}" data-face="${face}" x="${ix}" y="${y+0.5}" width="${iw}" height="${UP-1}"><title>Add device at U${k}</title></rect>`}
+  if(face==='rear'){
+    const gap=(fw-iw)/2-rw;const pw=Math.min(14,gap-4);
+    [['A',ox+(gap-pw)/2],['B',ox+fw-(gap+pw)/2]].forEach(([f,px])=>{
+      const p=r.pdus?.[f];if(!p)return;const out=Math.max(1,num(p.out));
+      const used=new Set(devsIn(rid).map(([,d])=>num(f==='A'?d.oa:d.ob)).filter(Boolean));
+      s+=`<rect x="${px}" y="${top+4}" width="${pw}" height="${H-8}" rx="2" fill="#2B3340"/>`;
+      const step=(H-16)/out,sz=Math.max(3,Math.min(8,step-2));
+      for(let i=1;i<=out;i++){const cy=top+8+(i-1)*step+(step-sz)/2;
+        s+=`<rect x="${px+(pw-sz)/2}" y="${cy}" width="${sz}" height="${sz}" rx="1" fill="${used.has(i)?'#F2B33D':'#FFFFFF'}"/>`}
+      s+=`<text x="${px+pw/2}" y="${top+H+22}" text-anchor="middle" font-family="${MONO}" font-size="8.5" font-weight="500" fill="#131922">PDU-${f}</text>`;
+    });
+  }
+  return {svg:s,w:fw,h:H+34+30};
+}
+const HATCH=`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#F1F3F6"/><line x1="0" y1="0" x2="0" y2="6" stroke="#C5CBD3" stroke-width="1.4"/></pattern></defs>`;
+function elevSVG(rid,faces,interactive){
+  let x=10,parts='',h=0;faces.forEach(f=>{const g=drawRack(rid,f,x,8,interactive);parts+=g.svg;x+=g.w+46;h=Math.max(h,g.h)});
+  const W=x-36,Hh=h+14;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hh}" width="${W}" style="max-width:100%">${HATCH}${parts}</svg>`;
+}
+function today(){const d=new Date();return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`}
+function labelNote(){
+  const X=D();const d=Object.values(X.devices).find(x=>X.racks[x.rack]&&portsOf(x).length);
+  if(!d)return `2. Labelling per project scheme, e.g. rack ${fmt(tags().rack,{room:P().room,row:'A',pos:1,site:P().site,cage:'',customer:''})}.`;
+  const r=X.racks[d.rack];return `2. Labelling per project scheme, e.g. rack ${rackTag(r)}, equipment ${devTag(d)}, port ${portTag(Object.keys(X.devices).find(k=>X.devices[k]===d),'0.1')}, power ${outletTag(r,'A',1)}.`;
+}
+function frame(title,inner,cw,ch,notes,suffix,sheet){
+  const p=P();const TB=118,notesH=26+notes.length*14;const W=Math.max(cw+30,980);const H=ch+24+notesH+TB+30;
+  const tbY=H-20-TB,L=20,R=W-20;
+  let tb=`<rect x="${L}" y="${tbY}" width="${R-L}" height="${TB}" fill="#FFFFFF" stroke="#131922" stroke-width="1.5"/>`;
+  const c1=L+(R-L)*0.34,c2=L+(R-L)*0.66;
+  tb+=`<line x1="${c1}" y1="${tbY}" x2="${c1}" y2="${tbY+TB}" stroke="#131922"/><line x1="${c2}" y1="${tbY}" x2="${c2}" y2="${tbY+TB}" stroke="#131922"/>`;
+  const lab=(xx,yy,l,v,big,mono)=>`<text x="${xx}" y="${yy}" font-family="${FONT}" font-size="8.5" fill="#586374" letter-spacing="1">${l}</text><text x="${xx}" y="${yy+(big?19:14)}" font-family="${mono?MONO:FONT}" font-size="${big?15:11}" font-weight="${big?700:500}" fill="#131922">${esc(v)}</text>`;
+  tb+=lab(L+12,tbY+18,'PROJECT',p.name||'',true)+lab(L+12,tbY+60,'CLIENT',p.client||'—')+lab(L+12,tbY+92,'SITE / ROOM',`${p.site||'—'} · ${p.room||''}`);
+  tb+=lab(c1+12,tbY+18,'DRAWING TITLE',title,true)+lab(c1+12,tbY+60,'SCALE','NTS')+lab(c1+120,tbY+60,'SHEET',sheet||'1 of 1')+lab(c1+12,tbY+92,'PREPARED WITH','RackPlan DC');
+  const gx=c2,gw=(R-c2)/2;
+  tb+=`<line x1="${gx+gw}" y1="${tbY}" x2="${gx+gw}" y2="${tbY+TB}" stroke="#131922" stroke-width=".6"/>`;
+  [[0,'DRAWING NO.',`${p.dwg||'DC'}-${suffix}`,1],[1,'REVISION',p.rev||'A'],[0,'DATE',today()],[1,'STATUS',p.status||'For review'],[0,'DRAWN',p.drawn||'—'],[1,'CHECKED',p.checked||'—']].forEach(([col,l,v,mono],i)=>{
+    const row=Math.floor(i/2);const yy=tbY+row*(TB/3);if(row)tb+=`<line x1="${gx}" y1="${yy}" x2="${R}" y2="${yy}" stroke="#131922" stroke-width=".6"/>`;
+    tb+=lab(gx+10+col*gw,yy+14,l,v,false,mono)});
+  let nt=`<text x="${L+12}" y="${tbY-notesH+10}" font-family="${FONT}" font-size="9" font-weight="700" fill="#131922" letter-spacing="1">NOTES</text>`;
+  notes.forEach((n,i)=>nt+=`<text x="${L+12}" y="${tbY-notesH+26+i*14}" font-family="${FONT}" font-size="9.5" fill="#131922">${esc(n)}</text>`);
+  const head=`<text x="44" y="52" font-family="${FONT}" font-size="20" font-weight="700" fill="#131922">${esc(title)}</text><text x="44" y="72" font-family="${FONT}" font-size="11" fill="#586374">${esc(p.name||'')} · ${esc(p.site||'')} · Room ${esc(p.room||'')}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(W)}" height="${Math.ceil(H)}" viewBox="0 0 ${Math.ceil(W)} ${Math.ceil(H)}">${HATCH}<rect width="${Math.ceil(W)}" height="${Math.ceil(H)}" fill="#FFFFFF"/><rect x="10" y="10" width="${Math.ceil(W)-20}" height="${Math.ceil(H)-20}" fill="none" stroke="#131922" stroke-width=".8"/>${head}${inner}${nt}${tb}</svg>`;
+}
+function elevSheet(title,items,table,suffix,sheet){
+  const X=D();let x=44,y=96,parts='',mh=0;
+  items.forEach(it=>{const g=drawRack(it.rid,it.face,x,y,false);parts+=g.svg;
+    if(it.foot)parts+=`<text x="${x+g.w/2}" y="${y+g.h+8}" text-anchor="middle" font-family="${MONO}" font-size="9" fill="#3D4553">${esc(it.foot)}</text>`;
+    x+=g.w+44;mh=Math.max(mh,g.h+(it.foot?16:0))});
+  const drawW=x;let tbl='',tw=0,th=0;
+  if(table){
+    const rows=devsIn(table);tw=520;const tx=drawW+10,ty=y;const cols=[[0,'U'],[34,'TAG'],[176,'DEVICE'],[342,'MODEL'],[440,'W'],[476,'A'],[500,'B']];
+    tbl+=`<text x="${tx}" y="${ty-12}" font-family="${FONT}" font-size="12" font-weight="700" fill="#131922" letter-spacing="1">EQUIPMENT SCHEDULE</text>`;
+    tbl+=`<rect x="${tx}" y="${ty}" width="${tw}" height="20" fill="#E8EBEF" stroke="#131922" stroke-width=".8"/>`;
+    cols.forEach(([cx,l])=>tbl+=`<text x="${tx+cx+4}" y="${ty+14}" font-family="${FONT}" font-size="9" font-weight="700" fill="#131922">${l}</text>`);
+    rows.forEach(([,d],i)=>{const ry=ty+20+i*17;
+      tbl+=`<rect x="${tx}" y="${ry}" width="${tw}" height="17" fill="${i%2?'#FAFBFC':'#FFFFFF'}" stroke="#B9C0CA" stroke-width=".5"/>`;
+      const vals=[`${d.u}${num(d.h)>1?'–'+(num(d.u)+num(d.h)-1):''}`,devTag(d).slice(0,27),String(d.name||'').slice(0,30),String(d.model||'').slice(0,17),num(d.psu)?num(d.w):'',num(d.oa)?pad2(d.oa):'',num(d.ob)?pad2(d.ob):''];
+      cols.forEach(([cx],j)=>tbl+=`<text x="${tx+cx+4}" y="${ry+12}" font-family="${j===1?MONO:FONT}" font-size="${j===1?7.6:9}" fill="#131922">${esc(vals[j])}</text>`);
+    });
+    th=20+rows.length*17;
+    const pw=rackPower(table);const r=X.racks[table];const c=cageOf(r);const sy=ty+th+26;
+    const lines=[`IT load ${kw(pw.total)} of ${r.kw} kW design`,`${pduName(r,'A')} · ${r.pdus.A.feed||''} · normal ${kw(pw.An)} · on B-feed loss ${kw(pw.Af)} / ${kw(pduCap(r.pdus.A))}`,`${pduName(r,'B')} · ${r.pdus.B.feed||''} · normal ${kw(pw.Bn)} · on A-feed loss ${kw(pw.Bf)} / ${kw(pduCap(r.pdus.B))}`,`Equipment weight ${devsIn(table).reduce((s,[,d])=>s+num(d.kg),0).toFixed(0)} kg of ${r.kg} kg`];
+    if(c)lines.push(`Customer: ${c.customer||'—'} · cage ${c.name}`);
+    tbl+=`<text x="${tx}" y="${sy}" font-family="${FONT}" font-size="12" font-weight="700" fill="#131922" letter-spacing="1">POWER &amp; LOAD</text>`;
+    lines.forEach((l,i)=>tbl+=`<text x="${tx}" y="${sy+18+i*15}" font-family="${FONT}" font-size="10" fill="#131922">${esc(l)}</text>`);
+    th+=26+18+lines.length*15;
+  }
+  const notes=['1. Front and rear views as seen from that side. Rack fronts face the cold aisle where containment is shown.',labelNote(),'3. Hatched blocks show the rear of full-depth equipment on the opposite face. PDU outlets on rear view: filled = in use.'];
+  return frame(title,parts+tbl,table?drawW+10+tw:drawW,y+Math.max(mh,th),notes,suffix,sheet);
+}
+
+/* ---------- floor plan ---------- */
+function floorPal(print){return print?
+  {room:'#FFFFFF',grid:'#E3E7EC',wall:'#131922',ink:'#131922',muted:'#586374',cold:'#08809E',coldBg:'#DAEEF3',hot:'#C2461F',hotBg:'#F7E2D8',ok:'#DCEFE2',warn:'#F7ECD0',err:'#F7DADF',errInk:'#B42537',rack:'#FFFFFF'}:
+  {room:'var(--surface)',grid:'var(--line)',wall:'var(--ink)',ink:'var(--ink)',muted:'var(--muted)',cold:'var(--cold)',coldBg:'var(--cold-bg)',hot:'var(--hot)',hotBg:'var(--hot-bg)',ok:'var(--ok-bg)',warn:'var(--warn-bg)',err:'var(--err-bg)',errInk:'var(--err)',rack:'var(--surface)'}}
+function floorDraw(print){
+  const p=P(),C=floorPal(print),ia=!print,arr=ia&&S.arrange;
+  const f=p.floor||{w:12000,h:9000};const ex=extents();
+  const vb=[ex.x0-900,ex.y0-900,ex.x1-ex.x0+1800,ex.y1-ex.y0+1600];
+  const iss=ia?allIssues():[];const tid='tile'+(print?'P':'S');
+  const isSel=(k,id)=>ia&&S.sel.includes(k+':'+id);
+  const attr=(k,id,act)=>arr?`data-kind="${k}" data-id="${id}"`:ia?`data-act="${act}" data-id="${id}"`:'';
+  let s=`<defs><pattern id="${tid}" width="600" height="600" patternUnits="userSpaceOnUse"><path d="M600 0H0V600" fill="none" stroke="${C.grid}" stroke-width="8"/></pattern></defs>`;
+  s+=`<rect x="0" y="0" width="${f.w}" height="${f.h}" fill="${C.room}"/><rect x="0" y="0" width="${f.w}" height="${f.h}" fill="url(#${tid})"/><rect x="0" y="0" width="${f.w}" height="${f.h}" fill="none" stroke="${C.wall}" stroke-width="50"/>`;
+  s+=`<text x="${f.w/2}" y="${f.h+380}" text-anchor="middle" font-family="${FONT}" font-size="190" fill="${C.muted}">Room ${esc(p.room||'')} · ${m2(f.w)} m × ${m2(f.h)} m · 600 mm floor grid</text>`;
+  s+=`<text x="40" y="-150" font-family="${FONT}" font-size="150" fill="${C.muted}">0,0</text>`;
+  (p.cages||[]).forEach(c=>{const sl=isSel('cage',c.id);const ct=`${c.name}${c.customer?' · '+c.customer:''}`;const cfs=Math.max(70,Math.min(200,(c.w-280)/(ct.length*0.6)));
+    s+=`<g class="${ia?'fz':''}${sl?' sel':''}" ${attr('cage',c.id,'edit-cage')}><rect class="hit" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="${c.color}" fill-opacity=".07" stroke="${c.color}" stroke-width="40" stroke-dasharray="220 140"/>`;
+    s+=`<text x="${c.x+140}" y="${(c.y+90+cfs*0.85).toFixed(0)}" font-family="${FONT}" font-size="${cfs.toFixed(0)}" font-weight="600" fill="${c.color}">${esc(ct)}</text></g>`});
+  (p.zones||[]).forEach(z=>{const cold=z.type!=='hot';const fg=cold?C.cold:C.hot,bg=cold?C.coldBg:C.hotBg;const cx=z.x+z.w/2,cy=z.y+z.h/2;const vert=z.h>z.w;
+    const t1=`${cold?'COLD':'HOT'} AISLE CONTAINMENT`;const len=vert?z.h:z.w,thick=vert?z.w:z.h;
+    const fs=Math.max(60,Math.min(180,len/(t1.length*0.62),thick*0.3));const sl=isSel('zone',z.id);
+    s+=`<g class="${ia?'fz':''}${sl?' sel':''}" ${attr('zone',z.id,'edit-zone')}><rect class="hit" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="${bg}" stroke="${fg}" stroke-width="30" stroke-dasharray="160 100"/>`;
+    s+=`<g${vert?` transform="rotate(-90 ${cx} ${cy})"`:''}><text x="${cx}" y="${cy+(z.label?-fs*0.15:fs*0.35)}" text-anchor="middle" font-family="${FONT}" font-size="${fs.toFixed(0)}" font-weight="600" fill="${fg}">${t1}</text>`;
+    if(z.label)s+=`<text x="${cx}" y="${cy+fs*1.05}" text-anchor="middle" font-family="${FONT}" font-size="${(fs*0.8).toFixed(0)}" fill="${fg}">${esc(z.label)}</text>`;
+    s+='</g></g>'});
+  for(const [id,r] of racksSorted()){
+    const q=rr(r);const pw=rackPower(id);const has=devsIn(id).length;const pct=num(r.kw)?pw.total/(num(r.kw)*1000):0;
+    const cg=cageOf(r);let tint=null,fo=1;
+    if(print||S.colorBy==='cage'){if(cg){tint=cg.color;fo=print?.18:.32}}
+    else if(has)tint=pct<0.6?C.ok:pct<0.85?C.warn:C.err;
+    const rot=num(r.rot)%360,i=45;
+    const fl=rot===0?[q.x+i,q.y+q.h-i,q.x+q.w-i,q.y+q.h-i]:rot===180?[q.x+i,q.y+i,q.x+q.w-i,q.y+i]:rot===90?[q.x+i,q.y+i,q.x+i,q.y+q.h-i]:[q.x+q.w-i,q.y+i,q.x+q.w-i,q.y+q.h-i];
+    const own=String(r.tag||'').trim();const short=own&&own.length<=7?own:`${r.row}${pad2(r.pos)}`;
+    const fs=Math.min(170,(q.w*0.82)/(Math.max(2,short.length)*0.62));const cx=q.x+q.w/2,cy=q.y+q.h/2;
+    const nerr=ia?iss.filter(x=>x.rack===id&&x.sev==='error').length:0;
+    s+=`<g class="${ia?'rk':''}${isSel('rack',id)?' sel':''}" ${attr('rack',id,'open-rack')}>`;
+    s+=`<rect class="hit" x="${q.x+12}" y="${q.y+12}" width="${q.w-24}" height="${q.h-24}" fill="${C.rack}" stroke="${C.ink}" stroke-width="22"/>`;
+    if(tint)s+=`<rect x="${q.x+24}" y="${q.y+24}" width="${q.w-48}" height="${q.h-48}" fill="${tint}" fill-opacity="${fo}"/>`;
+    s+=`<line x1="${fl[0]}" y1="${fl[1]}" x2="${fl[2]}" y2="${fl[3]}" stroke="${C.ink}" stroke-width="70"/>`;
+    s+=`<text x="${cx}" y="${(cy+fs*0.35-70).toFixed(0)}" text-anchor="middle" font-family="${MONO}" font-size="${fs.toFixed(0)}" font-weight="500" fill="${C.ink}">${esc(short)}</text>`;
+    s+=`<text x="${cx}" y="${(cy+fs*0.35+90).toFixed(0)}" text-anchor="middle" font-family="${FONT}" font-size="115" fill="${C.muted}">${(pw.total/1000).toFixed(1)} kW</text>`;
+    if(nerr)s+=`<circle cx="${q.x+q.w-110}" cy="${q.y+110}" r="70" fill="${C.errInk}"/>`;
+    s+=`<title>${esc(rackTag(r))}${cg?' · '+esc(cg.customer||cg.name):''} · ${kw(pw.total)} of ${r.kw} kW${nerr?' · '+nerr+' errors':''}</title></g>`;
+  }
+  return {svg:s,vb};
+}
+function floorSheet(){
+  const p=P();const fd=floorDraw(true);const [vx,vy,vw,vh]=fd.vb;const k=Math.min(1500/vw,900/vh);const w=vw*k,h=vh*k;
+  const inner=`<svg x="44" y="96" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="${vx} ${vy} ${vw} ${vh}">${fd.svg}</svg>`;
+  const zones=p.zones||[],cages=p.cages||[];
+  const notes=['1. Thick edge marks the rack front. Grid shows 600 mm raised-floor tiles. Dimensions from the room corner (0,0).',
+    `2. Containment: ${zones.length?zones.map(z=>`${z.type} aisle${z.label?' ('+z.label+')':''}`).join(', '):'none shown'}. ${Object.keys(D().racks).length} racks.`];
+  if(cages.length)notes.push('3. Customer cages: '+cages.map(c=>`${c.name}${c.customer?' – '+c.customer:''} (${racksInCage(c).length} racks)`).join('; ')+'.');
+  return frame(`Floor Plan – Room ${p.room||''}`,inner,44+w,96+h,notes,'FLOOR');
+}
+
+/* ---------- rendering ---------- */
+let rq=0;function scheduleRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
+function render(){renderHeader();renderMain();renderSync()}
+function renderSync(){
+  const el=$('#sync');if(!el)return;const q=S.queue.length;let cls='',txt;
+  if(!inClaude()){cls='ok';txt='Saved in this browser'}
+  else if(!S.db){cls=q?'pend':'';txt=q?`On this device · ${q} to sync`:'On this device only'}
+  else if(S.syncing){cls='busy';txt=`Syncing ${q}…`}
+  else if(q){cls='pend';txt=navigator.onLine?`${q} waiting to sync`:`Offline · ${q} saved here`}
+  else if(S.cloudSlow&&!S.cloudOk){cls='pend';txt='Cloud not reached yet'}
+  else {cls='ok';txt=S.readOnly?'Synced · view only':'Synced'}
+  el.className='sync '+cls;el.lastElementChild.textContent=txt;
+}
+function renderHeader(){
+  const ps=Object.entries(S.projects).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
+  $('#proj').innerHTML=ps.length?ps.map(([id,p])=>`<option value="${id}"${id===S.pid?' selected':''}>${esc(p.name||'Untitled plan')}</option>`).join(''):'<option value="">No plans yet</option>';
+  $('#btnSettings').hidden=!P();
+  const iss=P()?allIssues():[];const ne=iss.filter(i=>i.sev==='error').length,nw=iss.filter(i=>i.sev==='warn').length;
+  $('#tabs').innerHTML=VIEWS.map(([k,l])=>`<button class="tab" data-act="view" data-v="${k}" aria-current="${S.view===k}">${l}${k==='checks'&&(ne||nw)?`<span class="badge${ne?'':' w'}">${ne||nw}</span>`:''}</button>`).join('');
+}
+function renderMain(){
+  const m=$('#main');const fb=$('.floorbox');const keep=fb?[fb.scrollLeft,fb.scrollTop]:null;
+  if(!P()){
+    m.innerHTML=(S.db&&!S.cloudOk&&!S.cloudSlow)?`<div class="empty"><h2>Loading your plans…</h2><p>Fetching the latest version from the cloud.</p></div>`:
+    `<div class="empty"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="6" width="22" height="52" fill="none" stroke="currentColor" stroke-width="2"/><rect x="34" y="6" width="22" height="52" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14h14M12 20h14M38 14h14M38 22h14M38 30h14" stroke="currentColor" stroke-width="2"/></svg>
+      <h2>Start a data hall plan</h2><p>Set the room, containment and racks. Place racks freely for colocation cages or generate contained pods, then add equipment, power and patch cords.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn primary" data-act="new-proj">Create a plan</button><button class="btn" data-act="restore">Open plan file</button></div></div>`;
+    return;
+  }
+  const v={floor:viewFloor,elev:viewElev,cable:viewCables,power:viewPower,checks:viewChecks,export:viewExport}[S.view]||viewFloor;
+  m.innerHTML=(S.readOnly?'<div class="banner">You have view-only access. Ask the owner for Contributor access to edit.</div>':'')+v();
+  if(keep){const nb=$('.floorbox');if(nb){nb.scrollLeft=keep[0];nb.scrollTop=keep[1]}}
+}
+
+function selRacks(){return S.sel.filter(k=>k.startsWith('rack:')).map(k=>k.slice(5)).filter(id=>D().racks[id])}
+function toolsHTML(){
+  const n=S.sel.length,rk=selRacks().length,dis=b=>b?'':' disabled';
+  return `<span>${n?`<b>${n}</b> selected`:'Tap racks, zones or cages to select, then drag'}</span>
+  <label class="chk"><input type="checkbox" id="f_multi" data-chg="multi"${S.multi?' checked':''}> Multi-select</label><span class="sep"></span>
+  <button class="btn sm" data-act="sel-row"${dis(rk)}>Select whole row</button>
+  <button class="btn sm" data-act="rotate"${dis(rk)}>Rotate 90°</button>
+  <span class="seg" aria-label="Nudge"><button data-act="nudge" data-dx="-1" data-dy="0" aria-label="Move left"${dis(n)}>◀</button><button data-act="nudge" data-dx="0" data-dy="-1" aria-label="Move up"${dis(n)}>▲</button><button data-act="nudge" data-dx="0" data-dy="1" aria-label="Move down"${dis(n)}>▼</button><button data-act="nudge" data-dx="1" data-dy="0" aria-label="Move right"${dis(n)}>▶</button></span>
+  <select data-chg="snap" aria-label="Grid step">${[50,100,300,600].map(v=>`<option value="${v}"${v===S.snap?' selected':''}>${v} mm step</option>`).join('')}</select>
+  <button class="btn sm" data-act="sel-edit"${dis(n===1)}>Edit</button>
+  <button class="btn sm danger" data-act="sel-del"${dis(n)}>Delete</button>
+  <button class="btn sm" data-act="sel-clear"${dis(n)}>Clear</button>`;
+}
+function viewFloor(){
+  const p=P(),X=D();const cages=p.cages||[];
+  const totW=Object.keys(X.racks).reduce((s,rid)=>s+rackPower(rid).total,0);
+  const cap=Object.values(X.racks).reduce((s,r)=>s+num(r.kw)*1000,0);
+  let h=`<div class="bar"><div><div class="eyebrow">${esc(p.site||'Site')} · Room ${esc(p.room||'')}</div><h2>Floor layout</h2></div>
+    <div class="acts"><span class="seg" aria-label="Colour racks by"><button data-act="colorby" data-v="load" aria-pressed="${S.colorBy==='load'}">Load</button><button data-act="colorby" data-v="cage" aria-pressed="${S.colorBy==='cage'}">Customer</button></span>
+    <span class="seg"><button data-act="zoom" data-d="-1" aria-label="Zoom out">−</button><button data-act="zoom" data-d="1" aria-label="Zoom in">+</button></span>
+    <button class="btn" data-act="arrange" aria-pressed="${S.arrange}">${S.arrange?'Done arranging':'Arrange'}</button><button class="btn primary" data-act="add-menu">Add…</button></div></div>
+    <div class="stats"><div class="stat"><span>Racks</span><b>${Object.keys(X.racks).length}</b></div><div class="stat"><span>Devices</span><b>${Object.keys(X.devices).length}</b></div><div class="stat"><span>IT load</span><b>${kw(totW)}</b></div><div class="stat"><span>Design capacity</span><b>${kw(cap)}</b></div><div class="stat"><span>Customer cages</span><b>${cages.length}</b></div></div>`;
+  if(S.arrange)h+=`<div class="card tools" id="floorTools">${toolsHTML()}</div>`;
+  const fd=floorDraw(false);const [vx,vy,vw,vh]=fd.vb;
+  h+=`<div class="floorbox${S.arrange?' arr':''}"><svg id="floorSvg" xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${vw} ${vh}" width="${Math.round(vw*S.zoom)}" height="${Math.round(vh*S.zoom)}" style="max-width:none">${fd.svg}</svg></div>`;
+  if(S.colorBy==='cage')h+=`<div class="legend">${cages.length?cages.map(c=>`<span><span class="sw" style="background:${c.color}"></span>${esc(c.name)}${c.customer?' · '+esc(c.customer):''} · ${racksInCage(c).length} racks</span>`).join(''):'<span>No customer cages yet. Select racks in Arrange mode, then Add… › Customer cage.</span>'}<span>White = not in a cage</span></div>`;
+  else h+=`<div class="legend"><span><span class="sw" style="background:var(--ok-bg)"></span> under 60% of design kW</span><span><span class="sw" style="background:var(--warn-bg)"></span> 60–85%</span><span><span class="sw" style="background:var(--err-bg)"></span> over 85%</span><span>Thick edge = rack front</span><span>Red dot = errors to fix</span></div>`;
+  h+=`<div class="hint">${S.arrange?'Drag to move. Items snap to the grid step, and racks cannot be dropped on top of each other. Use Select whole row to move a row together.':'Tap a rack to open its elevation. Tap a containment zone or cage to edit it. Use Arrange to move, rotate and group racks.'}</div>`;
+  return h;
+}
+
+function rackOptions(selId,withAll){
+  let h=withAll?'<option value="">All racks</option>':'';let cur=null;
+  for(const [id,r] of racksSorted()){if(String(r.row)!==cur){if(cur!==null)h+='</optgroup>';cur=String(r.row);h+=`<optgroup label="Row ${esc(r.row)}">`}
+    const c=cageOf(r);h+=`<option value="${id}"${id===selId?' selected':''}>${esc(rackTag(r))}${c?.customer?' · '+esc(c.customer):''}</option>`}
+  if(cur!==null)h+='</optgroup>';return h;
+}
+function viewElev(){
+  const list=racksSorted();if(!list.length)return `<div class="card empty"><p>Add racks on the Floor tab first.</p><button class="btn primary" data-act="view" data-v="floor">Go to Floor</button></div>`;
+  if(!D().racks[S.rackId])S.rackId=list[0][0];
+  const rid=S.rackId,r=D().racks[rid];const devs=devsIn(rid);const pw=rackPower(rid);const c=cageOf(r);
+  const usedU=devs.reduce((s,[,d])=>s+(d.face==='front'||d.depth==='full'?num(d.h):0),0);
+  const kg=devs.reduce((s,[,d])=>s+num(d.kg),0);const ri=allIssues().filter(i=>i.rack===rid);
+  const faces=S.face==='both'?['front','rear']:[S.face];
+  let h=`<div class="bar"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="btn sm" data-act="rack-step" data-d="-1" aria-label="Previous rack">‹</button>
+      <select data-chg="rack" style="width:auto;min-width:140px" class="mono">${rackOptions(rid)}</select>
+      <button class="btn sm" data-act="rack-step" data-d="1" aria-label="Next rack">›</button>
+      <span class="seg">${['front','rear','both'].map(f=>`<button data-act="face" data-f="${f}" aria-pressed="${S.face===f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</span>
+      ${c?`<span class="chip"><span class="sw" style="background:${c.color}"></span>${esc(c.name)}${c.customer?' · '+esc(c.customer):''}</span>`:''}</div>
+    <div class="acts"><button class="btn" data-act="edit-rack" data-id="${rid}">Rack &amp; PDUs</button><button class="btn primary" data-act="add-dev">Add device</button></div></div>
+    <div class="stats"><div class="stat"><span>Front U used</span><b>${usedU} / ${r.u}</b></div><div class="stat"><span>IT load</span><b>${kw(pw.total)}</b></div><div class="stat"><span>Design load</span><b>${r.kw} kW</b></div><div class="stat"><span>Weight</span><b>${kg.toFixed(0)} kg</b></div><div class="stat"><span>Issues</span><b style="color:${ri.some(i=>i.sev==='error')?'var(--err)':ri.length?'var(--warn)':'var(--ok)'}">${ri.length||'None'}</b></div></div>
+    <div class="drawing">${elevSVG(rid,faces,true)}</div>
+    <div class="hint">Tap an empty U to place a device there. Tap a device to edit it.</div>`;
+  h+=`<section class="card" style="display:grid;gap:8px"><h3>Equipment in ${esc(rackTag(r))}</h3>`;
+  if(!devs.length)h+=`<p class="muted" style="margin:0">Nothing installed yet.</p>`;
+  else{const pu=portUse();
+    h+=`<div class="scroll-x"><table class="t"><thead><tr><th>U</th><th>Tag</th><th>Device</th><th>Face</th><th class="tnum">W</th><th>PDU A</th><th>PDU B</th><th>Ports used</th></tr></thead><tbody>`+
+    devs.map(([id,d])=>{const ps=portsOf(d);const used=ps.filter(x=>pu.has(id+'|'+x.k)).length;
+      return `<tr class="click" data-act="edit-dev" data-id="${id}"><td class="tnum">${d.u}${num(d.h)>1?'–'+(num(d.u)+num(d.h)-1):''}</td><td class="mono">${esc(devTag(d))}</td><td>${esc(d.name)}<div class="muted" style="font-size:12.5px">${esc(TYPES[d.type]?.label||'')}${d.model?' · '+esc(d.model):''}</div></td><td>${d.face}</td><td class="tnum">${num(d.psu)?num(d.w):'—'}</td><td class="mono">${num(d.oa)?pad2(d.oa):'—'}</td><td class="mono">${num(d.ob)?pad2(d.ob):'—'}</td><td class="tnum">${ps.length?used+' / '+ps.length:'—'}</td></tr>`}).join('')+`</tbody></table></div>`}
+  h+='</section>';
+  if(ri.length)h+=`<section style="display:grid;gap:8px"><h3>Issues in this rack</h3>${ri.map(issueRow).join('')}</section>`;
+  return h;
+}
+
+function viewCables(){
+  const X=D();const f=S.cabRack&&X.racks[S.cabRack]?S.cabRack:'';
+  let list=Object.entries(X.cables).sort((a,b)=>num(a[1].no)-num(b[1].no));
+  if(f)list=list.filter(([,c])=>[c.a,c.b].some(e=>X.devices[e?.d]?.rack===f));
+  const tot=list.reduce((s,[,c])=>s+num(c.len),0);
+  let h=`<div class="bar"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2>Patch cords</h2><select data-chg="cabRack" style="width:auto" class="mono">${rackOptions(f,true)}</select></div>
+    <div class="acts"><button class="btn" data-act="add-bulk">Port range</button><button class="btn primary" data-act="add-cable">Add patch cord</button></div></div>
+    <div class="hint">${list.length} cords · ${tot.toFixed(1)} m total. Each cord carries a near-end / far-end label at both ends.</div>`;
+  if(!list.length)return h+`<div class="card empty"><p>No patch cords${f?' in this rack':''} yet. Add one cord, or use Port range to map a whole panel in one step.</p></div>`;
+  h+='<div class="list">'+list.map(([id,c])=>{const col=CCOL[c.color]||'transparent';
+    return `<button class="cab" data-act="edit-cable" data-id="${id}"><span class="mono" style="font-weight:500">${esc(cabNo(c))}</span>
+      <span class="ends"><span class="mono">A ${esc(portTag(c.a?.d,c.a?.k))}</span><span class="mono">B ${esc(portTag(c.b?.d,c.b?.k))}</span></span>
+      <span class="meta"><span style="display:inline-flex;gap:6px;align-items:center"><span class="sw" style="background:${col}"></span>${esc(c.color||'')}</span><br>${esc(c.media)} · ${num(c.len)} m</span></button>`}).join('')+'</div>';
+  return h;
+}
+
+function meter(v,cap){const p=cap?v/cap:0;return `<div class="meter"><span class="${p>1?'e':p>0.8?'w':''}" style="width:${Math.min(100,p*100).toFixed(1)}%"></span></div>`}
+function viewPower(){
+  const list=racksSorted();let tot=0,cap=0,worst=null;
+  list.forEach(([rid,r])=>{const pw=rackPower(rid);tot+=pw.total;cap+=num(r.kw)*1000;if(!worst||pw.total>worst[1])worst=[r,pw.total]});
+  let h=`<div class="bar"><h2>Power</h2></div><div class="stats"><div class="stat"><span>Total IT load</span><b>${kw(tot)}</b></div><div class="stat"><span>Design capacity</span><b>${kw(cap)}</b></div><div class="stat"><span>Average per rack</span><b>${list.length?kw(tot/list.length):'—'}</b></div><div class="stat"><span>Heaviest rack</span><b class="mono" style="font-size:15px">${worst?esc(rackTag(worst[0]))+' · '+(worst[1]/1000).toFixed(2):'—'}</b></div></div>`;
+  const cages=P().cages||[];
+  if(cages.length){
+    const rows=cages.map(c=>{const rs=racksInCage(c);const l=rs.reduce((s,[id])=>s+rackPower(id).total,0),d=rs.reduce((s,[,r])=>s+num(r.kw)*1000,0);return [c,rs.length,l,d]});
+    const un=list.filter(([,r])=>!cageOf(r));const ul=un.reduce((s,[id])=>s+rackPower(id).total,0),ud=un.reduce((s,[,r])=>s+num(r.kw)*1000,0);
+    h+=`<section class="card" style="display:grid;gap:8px"><h3>By customer</h3><div class="scroll-x"><table class="t"><thead><tr><th>Cage</th><th>Customer</th><th class="tnum">Racks</th><th class="tnum">IT load</th><th class="tnum">Design</th><th style="min-width:120px">Use</th></tr></thead><tbody>`+
+      rows.map(([c,n,l,d])=>`<tr class="click" data-act="edit-cage" data-id="${c.id}"><td><span class="sw" style="background:${c.color};margin-right:6px"></span>${esc(c.name)}</td><td>${esc(c.customer||'—')}</td><td class="tnum">${n}</td><td class="tnum">${kw(l)}</td><td class="tnum">${kw(d)}</td><td>${meter(l,d)}</td></tr>`).join('')+
+      (un.length?`<tr><td class="muted">Not in a cage</td><td>—</td><td class="tnum">${un.length}</td><td class="tnum">${kw(ul)}</td><td class="tnum">${kw(ud)}</td><td>${meter(ul,ud)}</td></tr>`:'')+`</tbody></table></div></section>`;
+  }
+  h+=`<div class="hint">PDU rating = V × A (× √3 for 3-phase). Continuous load is held to 80%. Failover shows the load each PDU carries if the other feed is lost.</div><div class="pgrid">`;
+  list.forEach(([rid,r])=>{const pw=rackPower(rid);
+    const pdu=(f,c,n,fl)=>{const p=r.pdus[f];const used=devsIn(rid).filter(([,d])=>num(f==='A'?d.oa:d.ob)).length;
+      return `<div style="display:grid;gap:5px"><div style="font-size:13px"><b class="mono">${esc(pduName(r,f))}</b> <span class="muted">${esc(p.feed||'')} · ${num(p.ph)===3?'3φ':'1φ'} ${p.v} V ${p.a} A · ${kw(c)} · ${used}/${p.out} outlets</span></div>
+      <div class="prow"><span>Normal</span>${meter(n,c*0.8)}<span class="tnum">${kw(n)}</span></div><div class="prow"><span>Feed ${f==='A'?'B':'A'} lost</span>${meter(fl,c*0.8)}<span class="tnum">${kw(fl)}</span></div></div>`};
+    h+=`<section class="card" style="display:grid;gap:10px;cursor:pointer" data-act="open-rack" data-id="${rid}"><div class="bar"><b class="mono">${esc(rackTag(r))}</b><span class="tnum" style="font-size:13px">${kw(pw.total)} / ${r.kw} kW</span></div>${meter(pw.total,num(r.kw)*1000)}${pdu('A',pw.capA,pw.An,pw.Af)}${pdu('B',pw.capB,pw.Bn,pw.Bf)}</section>`});
+  return h+'</div>';
+}
+
+function issueRow(i){
+  const X=D();let where='',act='';
+  if(i.dev&&X.devices[i.dev]){where=`${devTag(X.devices[i.dev])} · ${X.devices[i.dev].name}`;act=`data-act="edit-dev" data-id="${i.dev}"`}
+  else if(i.cable&&X.cables[i.cable]){where=cabNo(X.cables[i.cable]);act=`data-act="edit-cable" data-id="${i.cable}"`}
+  else if(i.rack&&X.racks[i.rack]){where=rackTag(X.racks[i.rack]);act=`data-act="edit-rack" data-id="${i.rack}"`}
+  return `<div class="iss"><span class="sev ${i.sev}">${i.sev==='warn'?'Check':'Error'}</span><div style="min-width:0"><div class="mono" style="font-size:12.5px;color:var(--muted)">${esc(where)}</div><div>${esc(i.msg)}</div></div>${act?`<button class="btn sm" ${act}>Fix</button>`:'<span></span>'}</div>`;
+}
+function viewChecks(){
+  const L=allIssues();const e=L.filter(i=>i.sev==='error'),w=L.filter(i=>i.sev==='warn');
+  let h=`<div class="bar"><h2>Design checks</h2></div><div class="stats"><div class="stat"><span>Errors</span><b style="color:${e.length?'var(--err)':'var(--ok)'}">${e.length}</b></div><div class="stat"><span>To review</span><b style="color:${w.length?'var(--warn)':'var(--ok)'}">${w.length}</b></div></div>
+  <div class="hint">Checked continuously: rack overlaps and front clearance, rack orientation against hot/cold containment, cage boundaries, duplicate tags, U clashes, PDU outlet reuse, A/B redundancy, 80% PDU loading and feed-loss failover, airflow direction, port reuse, cable type against port type, cable length against route, blanking, weight and design kW.</div>`;
+  if(!L.length)return h+`<div class="card empty"><h3>All checks pass</h3><p>No clashes, overloads or labelling conflicts in this plan.</p></div>`;
+  return h+`<div class="list">${[...e,...w].map(issueRow).join('')}</div>`;
+}
+
+function viewExport(){
+  const X=D(),p=P();const rows=rowsList();if(!rows.includes(S.expRow))S.expRow=rows[0]||'';
+  const cages=p.cages||[];if(!cages.find(c=>c.id===S.expCage))S.expCage=cages[0]?.id||'';
+  if(!X.racks[S.rackId])S.rackId=racksSorted()[0]?.[0]||null;
+  const can=!!S.dl||!inClaude();const nr=Object.keys(X.racks).length;
+  const F=[['pdf','PDF'],['png','PNG'],['jpg','JPG'],['svg','SVG (CAD)']];
+  const dis=b=>b?'':' disabled';
+  return `<div class="bar"><h2>Export</h2></div>${can?'':'<div class="banner">File saving works when this plan is open in Claude on the web, desktop or mobile app, or in the downloaded HTML file.</div>'}
+  <section class="card" style="display:grid;gap:14px"><h3>Drawings</h3>
+    <div class="xrow"><span>Format</span><span class="seg">${F.map(([k,l])=>`<button data-act="fmt" data-v="${k}" aria-pressed="${S.fmt===k}">${l}</button>`).join('')}</span>
+      ${S.fmt==='pdf'?`<select data-chg="paper" aria-label="Paper size">${[['a3','A3'],['a4','A4'],['a2','A2'],['a1','A1']].map(([k,l])=>`<option value="${k}"${S.paper===k?' selected':''}>${l} paper</option>`).join('')}</select>`:''}</div>
+    <div class="hint">Sheets carry a title block, notes, equipment schedule and PDU loading. PDF and JPG suit email and WhatsApp; SVG opens in AutoCAD, Visio and Illustrator.</div>
+    <div class="xrow"><span>Floor plan</span><button class="btn" data-act="exp-floor">Export floor plan</button></div>
+    <div class="xrow"><span>Rack elevation</span><select data-chg="rack" class="mono">${rackOptions(S.rackId)}</select><button class="btn" data-act="exp-rack"${dis(S.rackId)}>Export</button></div>
+    <div class="xrow"><span>Row elevation</span><select data-chg="expRow">${rows.map(r=>`<option value="${esc(r)}"${r===S.expRow?' selected':''}>Row ${esc(r)}</option>`).join('')}</select><button class="btn" data-act="exp-row"${dis(rows.length)}>Export</button></div>
+    ${cages.length?`<div class="xrow"><span>Customer cage</span><select data-chg="expCage">${cages.map(c=>`<option value="${c.id}"${c.id===S.expCage?' selected':''}>${esc(c.name)}${c.customer?' · '+esc(c.customer):''}</option>`).join('')}</select><button class="btn" data-act="exp-cage">Export</button></div>`:''}
+    <div class="xrow"><span>Drawing set</span><button class="btn" data-act="exp-all"${dis(nr)}>Floor plan + all ${nr} rack elevations (one PDF)</button></div></section>
+  <section class="card" style="display:grid;gap:12px"><h3>Schedules in Excel</h3><p class="muted" style="margin:0">One workbook with a sheet each for project details, racks, equipment, patch cords, power, labels${cages.length?' and customers':''}.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="exp-xlsx" data-k="all">Full workbook (.xlsx)</button>${['Racks','Equipment','Patch cords','Power','Labels',...(cages.length?['Customers']:[])].map(k=>`<button class="btn" data-act="exp-xlsx" data-k="${k}">${k}</button>`).join('')}</div></section>
+  <section class="card" style="display:grid;gap:12px"><h3>Plan file</h3><p class="muted" style="margin:0">A complete copy of this plan as one file. Use it as a backup, or to move a plan between this app link and the downloaded HTML version.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="exp-json">Save plan file</button><button class="btn" data-act="restore">Open plan file</button></div></section>`;
+}
+
+/* ---------- sheet forms ---------- */
+function openSheet(form){S.form=form;S.armed=null;renderSheet()}
+function closeSheet(){S.form=null;$('#sheet').hidden=true;$('#sheet').innerHTML=''}
+const fld=(label,inner,cls='')=>`<label class="f ${cls}"><span>${label}</span>${inner}</label>`;
+const inp=(f,v,t='text',extra='')=>`<input type="${t}" id="f_${f.replace(/\./g,'_')}" data-f="${f}" value="${esc(v??'')}" ${t==='number'?'inputmode="decimal"':''} ${extra}>`;
+const selF=(f,v,opts,extra='')=>`<select id="f_${f.replace(/\./g,'_')}" data-f="${f}" ${extra}>${opts.map(o=>{const [val,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}"${String(val)===String(v)?' selected':''}>${esc(l)}</option>`}).join('')}</select>`;
+const FORMS={};
+function renderSheet(){
+  const f=S.form;const el=$('#sheet');if(!f){closeSheet();return}
+  const prev=el.querySelector('.pbody')?.scrollTop||0;
+  const R=FORMS[f.kind]();
+  el.innerHTML=`<div class="scrim" data-act="close"></div><div class="panel" role="dialog" aria-modal="true" aria-label="${esc(R.title)}"><div class="phead"><h3>${esc(R.title)}</h3><button class="btn sm" data-act="close">Close</button></div><div class="pbody">${R.body}</div><div class="pfoot"><div id="fPrev"></div><div class="fiss" id="fIss"></div><div class="acts"><div>${R.left||''}</div><div style="display:flex;gap:8px">${R.right}</div></div></div></div>`;
+  el.hidden=false;el.querySelector('.pbody').scrollTop=prev;refreshIssues();
+}
+const ISSUES={};
+function formIssues(){const f=S.form;return f&&ISSUES[f.kind]?ISSUES[f.kind](f):[]}
+function refreshIssues(){
+  const I=formIssues();const box=$('#fIss');if(!box)return;
+  box.innerHTML=I.map(i=>`<div><span class="sev ${i.sev}">${i.sev==='block'?'Fix':i.sev==='error'?'Error':'Check'}</span><span>${esc(i.msg)}</span></div>`).join('');
+  const blocked=I.some(i=>i.sev==='block')||S.readOnly;const b=$('#fSave');if(b)b.disabled=blocked;
+  const pv=$('#fPrev');if(pv)pv.innerHTML=previewHTML();
+}
+const blocked=()=>formIssues().some(i=>i.sev==='block');
+function previewHTML(){
+  const f=S.form;
+  if(f.kind==='device'){const r=D().racks[f.d.rack];if(!r)return '';return `<div class="preview">Label ${esc(devTag(f.d))}${num(f.d.oa)?` · power ${esc(outletTag(r,'A',f.d.oa))}`:''}${num(f.d.ob)?` · ${esc(outletTag(r,'B',f.d.ob))}`:''}</div>`}
+  if(f.kind==='cable'){const c=f.c;if(!(c.a?.k&&c.b?.k))return '';const a=portTag(c.a.d,c.a.k),b=portTag(c.b.d,c.b.k);return `<div class="preview">End A: ${esc(cabEnd(c,a,b))}<br>End B: ${esc(cabEnd(c,b,a))}</div>`}
+  if(f.kind==='rack')return `<div class="preview">Rack tag ${esc(rackTag(f.r))} · ${esc(pduName(f.r,'A'))} / ${esc(pduName(f.r,'B'))}</div>`;
+  if(f.kind==='project')return tagPreview(f.p);
+  if(f.kind==='row'){const g=f.g;return `<div class="preview">Creates ${esc(g.row)}${pad2(num(g.start))} to ${esc(g.row)}${pad2(num(g.start)+num(g.count)-1)}</div>`}
+  return '';
+}
+function tagPreview(p){
+  const t=Object.assign({},DEF_TAGS,p.tags||{});const r0=racksSorted()[0]?.[1];const c0=r0?cageOf(r0):null;
+  const ro={room:p.room,site:p.site,row:r0?.row||'A',pos:r0?.pos||1,cage:c0?.name||'CAGE-01',customer:c0?.customer||'Customer'};
+  const rack=fmt(t.rack,ro);const dv=(u,name)=>fmt(t.device,{rack,u,top:u,name,row:ro.row,pos:ro.pos,room:ro.room,cage:ro.cage,customer:ro.customer,asset:'AST-001'});
+  const port=fmt(t.port,{device:dv(10,'NVR-01'),port:'NIC1',rack,name:'NVR-01'}),far=fmt(t.port,{device:dv(40,'SW-01'),port:'Gi1',rack,name:'SW-01'});
+  const cab=fmt(t.cable,{no:12,room:ro.room});const pdu=fmt(t.pdu,{rack,side:'A',row:ro.row,pos:ro.pos,room:ro.room});
+  return `<div class="preview">Rack ${esc(rack)} · Equipment ${esc(dv(10,'NVR-01'))} · Port ${esc(port)}<br>Cord end ${esc(fmt(t.cableEnd,{cable:cab,near:port,far}))}<br>Power cord ${esc(fmt(t.outlet,{pdu,outlet:3}))}</div>`;
+}
+function devicesWithPorts(rid){return devsIn(rid).filter(([,d])=>portsOf(d).length)}
+
+/* device */
+function openDevice(id,rid,u,face){
+  let d;if(id)d=clone(D().devices[id]);else{const t=TYPES.server;d={type:'server',name:'',tag:'',model:'',serial:'',asset:'',rack:rid||S.rackId,u:u||1,h:t.h,face:face||'front',depth:t.depth,air:t.air,w:t.w,psu:t.psu,oa:0,ob:0,kg:t.kg,ports:clone(t.ports),notes:''};
+    if(!u){const r=D().racks[d.rack];if(r){const top=topFree(d.rack,d.h,d.face);if(top)d.u=top}}}
+  openSheet({kind:'device',id,d});
+}
+function topFree(rid,h,face){const r=D().racks[rid];for(let u=num(r.u)-h+1;u>=1;u--){const t={rack:rid,u,h,face,depth:'full',name:'x'};if(!devIssues(t,null,false).some(i=>/Clashes/.test(i.msg)))return u}return 0}
+FORMS.device=()=>{
+  const {d,id}=S.form;const r=D().racks[d.rack];const outs=f=>[[0,'Not connected'],...Array.from({length:num(r?.pdus?.[f]?.out)},(_,i)=>[i+1,'Outlet '+pad2(i+1)])];
+  const auto=devTag({...d,tag:''});
+  const body=`<fieldset><legend>Identity</legend><div class="fg w2">${fld('Equipment type',selF('type',d.type,Object.entries(TYPES).map(([k,t])=>[k,t.label])))}${fld('Name / hostname',inp('name',d.name,'text','placeholder="e.g. NVR-01" autocomplete="off"'))}</div>
+    <div class="fg">${fld('Custom tag (blank = automatic)',inp('tag',d.tag,'text',`placeholder="${esc(auto)}" class="mono" autocomplete="off"`))}${fld('Make / model',inp('model',d.model))}${fld('Serial no.',inp('serial',d.serial))}${fld('Asset tag',inp('asset',d.asset))}</div></fieldset>
+  <fieldset><legend>Placement</legend><div class="fg">${fld('Rack',`<select data-f="rack" id="f_rack" class="mono">${rackOptions(d.rack)}</select>`)}${fld('Lowest U',inp('u',d.u,'number',`min="1" max="${r?.u||48}" step="1"`))}${fld('Height (U)',inp('h',d.h,'number','min="1" max="48" step="1"'))}
+    ${fld('Mounted on',selF('face',d.face,[['front','Front rails'],['rear','Rear rails']]))}${fld('Depth',selF('depth',d.depth,[['full','Full depth'],['half','Half depth']]))}${fld('Airflow',selF('air',d.air,[['F2B','Front to back'],['B2F','Back to front'],['none','None / passive']]))}</div></fieldset>
+  <fieldset><legend>Power</legend><div class="fg">${fld('Typical draw (W)',inp('w',d.w,'number','min="0" step="10"'))}${fld('Power supplies',selF('psu',d.psu,[[0,'0 (unpowered)'],[1,'1'],[2,'2 (A+B)'],[3,'3'],[4,'4']]))}${fld('PDU A outlet',selF('oa',num(d.oa),outs('A')))}${fld('PDU B outlet',selF('ob',num(d.ob),outs('B')))}${fld('Weight (kg)',inp('kg',d.kg,'number','min="0" step="0.5"'))}</div>
+    <div><button class="btn sm" data-act="auto-outlet">Assign next free outlets</button></div></fieldset>
+  <fieldset><legend>Ports</legend>${(d.ports||[]).map((g,i)=>`<div class="pg">${fld('Count',inp(`pg.${i}.n`,g.n,'number','min="1" max="256" step="1"'))}${fld('Type',selF(`pg.${i}.t`,g.t,PORTT))}${fld('Name prefix',inp(`pg.${i}.p`,g.p,'text','placeholder="blank = 01, 02…"'))}<button class="btn sm" data-act="pg-del" data-i="${i}" aria-label="Remove port group">Remove</button></div>`).join('')||'<p class="muted" style="margin:0">No ports.</p>'}
+    <div><button class="btn sm" data-act="pg-add">Add port group</button></div></fieldset>
+  <fieldset><legend>Notes</legend><textarea data-f="notes" id="f_notes">${esc(d.notes||'')}</textarea></fieldset>`;
+  return {title:id?`Edit ${d.name||'device'}`:'Add device',body,left:id?`<button class="btn danger" data-act="del-dev">Delete</button>`:'',right:`<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="fSave" data-act="save-dev">Save</button>`};
+};
+ISSUES.device=f=>devIssues(f.d,f.id,true);
+function applyType(d,t){
+  const T=TYPES[t];const prevAuto=d._auto;Object.assign(d,{type:t,h:T.h,psu:T.psu,w:T.w,air:T.air,kg:T.kg,depth:T.depth,ports:clone(T.ports)});
+  if(T.psu===0){d.oa=0;d.ob=0}if(T.psu===1&&num(d.oa)&&num(d.ob))d.ob=0;
+  if(!String(d.name).trim()||d.name===prevAuto){d.name=PASSIVE.includes(t)?T.label:'';d._auto=d.name}
+}
+function saveDevice(){
+  const {d,id}=S.form;if(blocked())return;
+  const out=clone(d);delete out._auto;out.name=String(out.name).trim();out.tag=String(out.tag||'').trim();
+  ['u','h','w','psu','oa','ob','kg'].forEach(k=>out[k]=num(out[k]));out.ports=(out.ports||[]).map(g=>({n:num(g.n),t:g.t,p:String(g.p||'').trim()}));
+  put('devices',id||uid('d'),out);S.rackId=out.rack;closeSheet();toast(id?'Device updated':'Device added');render();
+}
+function autoOutlet(){
+  const {d,id}=S.form;const r=D().racks[d.rack];if(!r)return;const psu=num(d.psu);if(!psu){toast('Set power supplies first.');return}
+  const used=f=>new Set(devsIn(d.rack).filter(([oid])=>oid!==id).map(([,x])=>num(f==='A'?x.oa:x.ob)));
+  const ua=used('A'),ub=used('B');const free=(s,max)=>{for(let i=1;i<=max;i++)if(!s.has(i))return i;return 0};
+  if(psu>=2){let pick=0;for(let i=1;i<=Math.min(num(r.pdus.A.out),num(r.pdus.B.out));i++)if(!ua.has(i)&&!ub.has(i)){pick=i;break}
+    d.oa=pick||free(ua,num(r.pdus.A.out));d.ob=pick||free(ub,num(r.pdus.B.out))}
+  else{const a=free(ua,num(r.pdus.A.out)),b=free(ub,num(r.pdus.B.out));const pw=rackPower(d.rack);if(a&&(pw.An<=pw.Bn||!b)){d.oa=a;d.ob=0}else{d.ob=b;d.oa=0}}
+  if(!num(d.oa)&&!num(d.ob))toast('No free outlets left on this rack’s PDUs.');renderSheet();
+}
+
+/* cable */
+function nextCableNo(){return Object.values(D().cables).reduce((m,c)=>Math.max(m,num(c.no)),0)+1}
+function openCable(id){
+  let c,ra='',rb='';
+  if(id){c=clone(D().cables[id]);ra=D().devices[c.a?.d]?.rack||'';rb=D().devices[c.b?.d]?.rack||''}
+  else{ra=S.cabRack||S.rackId||racksSorted()[0]?.[0]||'';rb=ra;c={no:nextCableNo(),tag:'',a:{d:'',k:''},b:{d:'',k:''},media:'',len:'',color:'Blue',notes:''}}
+  openSheet({kind:'cable',id,c,ra,rb});
+}
+function endPicker(end,f){
+  const c=f.c,rid=f['r'+end],e=c[end];const used=portUse(f.id);
+  const devs=devicesWithPorts(rid);const d=D().devices[e.d];
+  const ports=d?portsOf(d).filter(p=>!used.has(e.d+'|'+p.k)||p.k===e.k):[];
+  const other=c[end==='a'?'b':'a'];const ot=other?.d&&portInfo(other.d,other.k)?.t;
+  return `<fieldset><legend>End ${end.toUpperCase()}</legend><div class="fg">${fld('Rack',`<select data-f="r${end}" id="f_r${end}" class="mono"><option value="">Choose…</option>${rackOptions(rid)}</select>`)}
+    ${fld('Device',`<select data-f="${end}.d" id="f_${end}_d"><option value="">${devs.length?'Choose…':'No devices with ports'}</option>${devs.map(([id,x])=>`<option value="${id}"${id===e.d?' selected':''}>U${pad2(x.u)} ${esc(x.name)}</option>`).join('')}</select>`)}
+    ${fld('Port',`<select data-f="${end}.k" id="f_${end}_k" class="mono"><option value="">${d?ports.length?'Choose…':'All ports in use':'—'}</option>${ports.map(p=>`<option value="${p.k}"${p.k===e.k?' selected':''}${ot&&!Object.keys(MEDIA).some(m=>compat(m,p.t,ot))?' disabled':''}>${esc(p.label)} · ${p.t}</option>`).join('')}</select>`)}</div></fieldset>`;
+}
+function mediaFor(ta,tb){return Object.keys(MEDIA).filter(m=>(!ta||MEDIA[m].ports.includes(ta))&&(!tb||MEDIA[m].ports.includes(tb))&&(!(ta&&tb)||compat(m,ta,tb)))}
+FORMS.cable=()=>{
+  const f=S.form,c=f.c;const ta=c.a?.d&&portInfo(c.a.d,c.a.k)?.t,tb=c.b?.d&&portInfo(c.b.d,c.b.k)?.t;
+  const meds=mediaFor(ta,tb);const est=estLen(c.a,c.b);
+  const body=`${endPicker('a',f)}${endPicker('b',f)}
+  <fieldset><legend>Cord</legend><div class="fg">${fld('Cable type',selF('media',c.media,[['','Choose…'],...meds.map(m=>[m,m])]))}${fld('Length (m)',inp('len',c.len,'number','min="0.1" step="0.1"'))}${fld('Colour',selF('color',c.color,Object.keys(CCOL)))}${fld('Cable no.',inp('no',c.no,'number','min="1" step="1"'))}${fld('Custom tag (blank = automatic)',inp('tag',c.tag,'text',`placeholder="${esc(cabNo({...c,tag:''}))}" class="mono"`))}</div>
+  ${est?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="hint">Estimated route ${est} m via overhead tray.</span><button class="btn sm" data-act="use-len" data-v="${stdLen(est)}">Use ${stdLen(est)} m</button></div>`:''}
+  ${fld('Notes',`<textarea data-f="notes" id="f_cnotes">${esc(c.notes||'')}</textarea>`)}</fieldset>`;
+  return {title:f.id?`Edit ${cabNo(c)}`:'Add patch cord',body,left:f.id?`<button class="btn danger" data-act="del-cable">Delete</button>`:'',right:`<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="fSave" data-act="save-cable">Save</button>`};
+};
+ISSUES.cable=f=>cableIssues(f.c,f.id);
+function saveCable(){
+  const f=S.form;if(blocked())return;
+  const c=clone(f.c);c.len=num(c.len);c.no=Math.max(1,Math.round(num(c.no,1)));c.tag=String(c.tag||'').trim();put('cables',f.id||uid('c'),c);closeSheet();toast(f.id?'Patch cord updated':'Patch cord added');render();
+}
+
+/* bulk */
+function openBulk(){const r=S.cabRack||S.rackId||racksSorted()[0]?.[0]||'';openSheet({kind:'bulk',ra:r,rb:r,da:'',db:'',sa:0,sb:0,count:24,media:'',len:'',color:'Blue'})}
+function bulkPlan(f){
+  const X=D();const A=X.devices[f.da],B=X.devices[f.db];if(!A||!B)return null;
+  const pa=portsOf(A).slice(num(f.sa)),pb=portsOf(B).slice(num(f.sb));const n=Math.max(0,Math.round(num(f.count)));
+  return {A,B,pa:pa.slice(0,n),pb:pb.slice(0,n),n};
+}
+ISSUES.bulk=f=>{
+  const I=[];const B=m=>I.push({sev:'block',msg:m});const pl=bulkPlan(f);
+  if(!pl){B('Choose both devices.');return I}
+  if(!(pl.n>=1))B('Enter how many ports to connect.');
+  if(pl.pa.length<pl.n)B(`End A has only ${pl.pa.length} ports from the start port.`);
+  if(pl.pb.length<pl.n)B(`End B has only ${pl.pb.length} ports from the start port.`);
+  const used=portUse(null);const ua=pl.pa.filter(p=>used.has(f.da+'|'+p.k)),ub=pl.pb.filter(p=>used.has(f.db+'|'+p.k));
+  if(ua.length)B(`End A ports already in use: ${ua.slice(0,6).map(p=>p.label).join(', ')}${ua.length>6?'…':''}`);
+  if(ub.length)B(`End B ports already in use: ${ub.slice(0,6).map(p=>p.label).join(', ')}${ub.length>6?'…':''}`);
+  if(f.da===f.db&&pl.pa.some(p=>pl.pb.some(q=>q.k===p.k)))B('The two port ranges overlap on the same device.');
+  if(!MEDIA[f.media])B('Choose a cable type.');
+  else{const bad=pl.pa.findIndex((p,i)=>pl.pb[i]&&!compat(f.media,p.t,pl.pb[i].t));if(bad>=0)B(`${f.media} cannot connect ${pl.pa[bad].label} (${pl.pa[bad].t}) to ${pl.pb[bad].label} (${pl.pb[bad].t}).`)}
+  if(!(num(f.len)>0))B('Enter the cord length in metres.');
+  else{const e=estLen({d:f.da},{d:f.db});if(e&&num(f.len)<e)I.push({sev:'warn',msg:`${f.len} m may be short. Estimated route is ${e} m.`})}
+  return I;
+};
+FORMS.bulk=()=>{
+  const f=S.form;const X=D();
+  const dsel=(end)=>{const rid=f['r'+end];const devs=devicesWithPorts(rid);const did=f['d'+end];const d=X.devices[did];
+    return `<fieldset><legend>End ${end.toUpperCase()}</legend><div class="fg">${fld('Rack',`<select data-f="r${end}" id="fb_r${end}" class="mono"><option value="">Choose…</option>${rackOptions(rid)}</select>`)}
+    ${fld('Device',`<select data-f="d${end}" id="fb_d${end}"><option value="">Choose…</option>${devs.map(([id,x])=>`<option value="${id}"${id===did?' selected':''}>U${pad2(x.u)} ${esc(x.name)}</option>`).join('')}</select>`)}
+    ${fld('Start port',selF('s'+end,f['s'+end],d?portsOf(d).map((p,i)=>[i,p.label+' · '+p.t]):[[0,'—']]))}</div></fieldset>`};
+  const pl=bulkPlan(f);const pa=pl?.pa[0]?.t,pb=pl?.pb[0]?.t;
+  const body=`<p class="muted" style="margin:0">Connects a run of ports one-to-one, for example panel ports 01–24 in one rack to panel ports 01–24 in another. Numbers continue from the last cable.</p>${dsel('a')}${dsel('b')}
+  <fieldset><legend>Cords</legend><div class="fg">${fld('How many',inp('count',f.count,'number','min="1" max="256" step="1"'))}${fld('Cable type',selF('media',f.media,[['','Choose…'],...mediaFor(pa,pb).map(m=>[m,m])]))}${fld('Length each (m)',inp('len',f.len,'number','min="0.1" step="0.1"'))}${fld('Colour',selF('color',f.color,Object.keys(CCOL)))}</div></fieldset>
+  ${pl&&pl.pa[0]&&pl.pb[0]?`<div class="preview">First: ${esc(portTag(f.da,pl.pa[0].k))} ⇄ ${esc(portTag(f.db,pl.pb[0].k))}${pl.n>1&&pl.pa[pl.n-1]&&pl.pb[pl.n-1]?`<br>Last: ${esc(portTag(f.da,pl.pa[pl.n-1].k))} ⇄ ${esc(portTag(f.db,pl.pb[pl.n-1].k))}`:''}</div>`:''}`;
+  return {title:'Connect a port range',body,right:`<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="fSave" data-act="save-bulk">Create cords</button>`};
+};
+function saveBulk(){
+  const f=S.form;if(blocked())return;const pl=bulkPlan(f);let no=nextCableNo();
+  for(let i=0;i<pl.n;i++)put('cables',uid('c'),{no:no++,tag:'',a:{d:f.da,k:pl.pa[i].k},b:{d:f.db,k:pl.pb[i].k},media:f.media,len:num(f.len),color:f.color,notes:''});
+  closeSheet();toast(`${pl.n} patch cords created`);render();
+}
+
+/* racks & generators */
+function rackDoc(p,o){const df=Object.assign({},DEF_DEFAULTS,p.defaults||{});const pre=PDU_PRESET[df.pdu]||PDU_PRESET['1ph32'];const pd=f=>({feed:`UPS-${f}`,v:pre.v,a:pre.a,ph:pre.ph,out:num(df.out,24)});
+  return Object.assign({row:'A',pos:1,tag:'',x:0,y:0,rot:0,u:num(df.u,42),width:num(df.width,600),depth:num(df.depth,1200),kw:num(df.kw,6),kg:num(df.kg,1200),pdus:{A:pd('A'),B:pd('B')}},o)}
+function genRow(g,p){const out=[];const rot=num(g.rot)%360,w=num(g.width,600),along=rot%180===0;
+  for(let i=0;i<num(g.count);i++)out.push(rackDoc(p,{row:String(g.row).trim(),pos:num(g.start,1)+i,x:num(g.x)+(along?i*w:0),y:num(g.y)+(along?0:i*w),rot,width:w,depth:num(g.depth,1200),u:num(g.u,42),kw:num(g.kw,6)}));
+  return out}
+function genPod(g,p){const cold=g.cont!=='hot';const w=num(g.width),d=num(g.depth),ai=Math.round(num(g.aisle)*1000),n=num(g.count),x=num(g.x),y=num(g.y);
+  const base={start:1,count:n,width:w,depth:d,u:g.u,kw:g.kw};let a,b,zone;
+  if(g.dir!=='v'){a=genRow({...base,row:g.rowA,x,y,rot:cold?0:180},p);b=genRow({...base,row:g.rowB,x,y:y+d+ai,rot:cold?180:0},p);zone={x,y:y+d,w:n*w,h:ai}}
+  else{a=genRow({...base,row:g.rowA,x,y,rot:cold?270:90},p);b=genRow({...base,row:g.rowB,x:x+d+ai,y,rot:cold?90:270},p);zone={x:x+d,y,w:ai,h:n*w}}
+  return {racks:[...a,...b],zone:{id:uid('z'),type:cold?'cold':'hot',label:String(g.label||'').trim(),...zone}}}
+function placeIssues(list){
+  const I=[];const ex=Object.values(D().racks);const key=r=>String(r.row)+'#'+num(r.pos);const keys=new Set(ex.map(key));
+  const dups=list.filter(r=>keys.has(key(r)));
+  if(dups.length)I.push({sev:'block',msg:`${dups.slice(0,4).map(r=>r.row+pad2(r.pos)).join(', ')}${dups.length>4?'…':''} already exist${dups.length>1?'':'s'}. Use another row label or start number.`});
+  for(const r of list){const a=rr(r);const hit=ex.find(o=>inter(a,rr(o)));if(hit){I.push({sev:'block',msg:`New rack ${r.row}${pad2(r.pos)} would overlap ${rackTag(hit)}. Move the start point.`});break}}
+  const f=P().floor;if(f&&list.some(r=>{const a=rr(r);return a.x<0||a.y<0||a.x+a.w>f.w||a.y+a.h>f.h}))I.push({sev:'warn',msg:'Some racks fall outside the room outline. Enlarge the room in Plan settings or move the start point.'});
+  return I}
+const geoFields=(o,keys=['x','y'])=>keys.map(k=>fld({x:'X from room corner (m)',y:'Y from room corner (m)',w:'Width (m)',h:'Length (m)'}[k],inp(k+'m',m2(o[k]),'number','step="0.05"'))).join('');
+const dimSel=(o)=>fld('Rack width (mm)',selF('width',o.width,[600,750,800]))+fld('Rack depth (mm)',selF('depth',o.depth,[1000,1070,1200,1400]))+fld('Height (U)',selF('u',o.u,[42,45,47,48,52]))+fld('Design load (kW)',inp('kw',o.kw,'number','min="0.5" step="0.5"'));
+
+function openRack(rid){const r=clone(D().racks[rid]);r.tag=r.tag||'';openSheet({kind:'rack',id:rid,r,all:false})}
+function openNewRack(){const p=P();const rows=rowsList();const row=rows[rows.length-1]||'A';const pos=Object.values(D().racks).filter(r=>String(r.row)===row).reduce((m,r)=>Math.max(m,num(r.pos)),0)+1;
+  const sp=freeSpot();openSheet({kind:'rack',id:null,r:rackDoc(p,{row,pos,x:sp.x,y:sp.y}),all:false})}
+function rackChecks(rid,r){
+  const I=[];const B=m=>I.push({sev:'block',msg:m});const ru=num(r.u);
+  if(!(ru>=4&&ru<=60&&Number.isInteger(ru)))B('Rack height must be 4 to 60 U.');
+  if(rid)devsIn(rid).forEach(([,d])=>{if(num(d.u)+num(d.h)-1>ru)B(`${d.name} sits up to U${num(d.u)+num(d.h)-1}, above the new height.`);
+    ['A','B'].forEach(f=>{const o=num(f==='A'?d.oa:d.ob);if(o&&o>num(r.pdus[f].out))B(`${d.name} uses PDU ${f} outlet ${pad2(o)}; keep at least ${o} outlets.`)})});
+  ['A','B'].forEach(f=>{const p=r.pdus[f];if(!(num(p.v)>0&&num(p.a)>0))B(`PDU ${f}: enter voltage and current.`);if(!(num(p.out)>=1&&num(p.out)<=60))B(`PDU ${f}: outlets must be 1 to 60.`)});
+  return I;
+}
+const pickPower=r=>({u:r.u,kw:r.kw,kg:r.kg,pdus:clone(r.pdus)});
+ISSUES.rack=f=>{
+  const r=f.r;const I=rackChecks(f.id,r);const B=m=>I.push({sev:'block',msg:m});const X=D();
+  if(!String(r.row).trim())B('Enter a row label, e.g. A or C3.');
+  if(!(num(r.pos)>=1&&Number.isInteger(num(r.pos))))B('Position must be a whole number, 1 or more.');
+  for(const [oid,o] of Object.entries(X.racks)){if(oid!==f.id&&String(o.row)===String(r.row).trim()&&num(o.pos)===num(r.pos)){B(`Row ${o.row} position ${o.pos} is already ${rackTag(o)}.`);break}}
+  const tg=rackTag(r);for(const [oid,o] of Object.entries(X.racks)){if(oid!==f.id&&rackTag(o)===tg){B(`Tag ${tg} is already used by another rack.`);break}}
+  const a=rr(r);for(const [oid,o] of Object.entries(X.racks)){if(oid!==f.id&&inter(a,rr(o))){B(`Overlaps ${rackTag(o)} on the floor. Change X or Y.`);break}}
+  if(f.all&&f.id){const n=racksSorted().filter(([id,o])=>id!==f.id&&String(o.row)===String(r.row)&&rackChecks(id,{...o,...pickPower(r)}).some(i=>i.sev==='block')).length;
+    if(n)I.push({sev:'warn',msg:`${n} other rack${n>1?'s':''} in row ${r.row} cannot take these settings and will be skipped.`})}
+  return I;
+};
+FORMS.rack=()=>{
+  const {r,id}=S.form;const pdu=f=>{const p=r.pdus[f];return `<fieldset><legend>PDU ${f}</legend><div class="fg">${fld('Upstream feed',inp(`P${f}.feed`,p.feed,'text',`placeholder="e.g. UPS-${f} / DB-${f}1"`))}${fld('Phase',selF(`P${f}.ph`,p.ph,[[1,'1-phase'],[3,'3-phase']]))}${fld('Voltage (V)',inp(`P${f}.v`,p.v,'number','min="100" step="1"'))}${fld('Breaker (A)',inp(`P${f}.a`,p.a,'number','min="1" step="1"'))}${fld('Outlets',inp(`P${f}.out`,p.out,'number','min="1" max="60" step="1"'))}</div><div class="hint">Rating ${kw(pduCap(p))}, 80% continuous ${kw(pduCap(p)*0.8)}</div></fieldset>`};
+  const c=cageOf(r);
+  const body=`<fieldset><legend>Identity and position</legend><div class="fg">${fld('Row label',inp('row',r.row,'text','maxlength="8" autocomplete="off"'))}${fld('Position in row',inp('pos',r.pos,'number','min="1" step="1"'))}${fld('Custom tag (blank = automatic)',inp('tag',r.tag,'text',`placeholder="${esc(rackTag({...r,tag:''}))}" class="mono" autocomplete="off"`))}
+    ${geoFields(r)}${fld('Orientation',selF('rot',num(r.rot)%360,FACING))}</div><div class="hint">${c?`Inside cage ${esc(c.name)}${c.customer?' ('+esc(c.customer)+')':''}.`:'Not inside a customer cage.'} X and Y are the top-left corner of the rack footprint.</div></fieldset>
+  <fieldset><legend>Cabinet</legend><div class="fg">${fld('Height (U)',selF('u',r.u,[42,45,47,48,52]))}${fld('Width (mm)',selF('width',r.width,[600,750,800]))}${fld('Depth (mm)',selF('depth',r.depth,[1000,1070,1200,1400]))}${fld('Design load (kW)',inp('kw',r.kw,'number','min="0.5" step="0.5"'))}${fld('Static load rating (kg)',inp('kg',r.kg,'number','min="100" step="50"'))}</div></fieldset>${pdu('A')}${pdu('B')}
+  ${id?`<label class="chk"><input type="checkbox" data-f="all" id="f_all"${S.form.all?' checked':''}> Apply height, design load, weight rating and PDUs to every rack in row ${esc(r.row)}</label>`:''}`;
+  return {title:id?`Rack ${rackTag(r)}`:'Add rack',body,left:id?`<button class="btn danger" data-act="del-rack">Delete rack</button>`:'',right:`<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="fSave" data-act="save-rack">Save</button>`};
+};
+function normRack(r){['pos','u','width','depth','kw','kg','x','y','rot'].forEach(k=>r[k]=num(r[k]));r.row=String(r.row).trim();r.tag=String(r.tag||'').trim();['A','B'].forEach(x=>['v','a','ph','out'].forEach(k=>r.pdus[x][k]=num(r.pdus[x][k])));return r}
+function saveRack(){
+  const f=S.form;if(blocked())return;const r=normRack(clone(f.r));const id=f.id||uid('r');put('racks',id,r);let n=0,skip=0;
+  if(f.all&&f.id)racksSorted().filter(([oid,o])=>oid!==f.id&&String(o.row)===r.row).forEach(([oid,o])=>{const nr=normRack({...clone(o),...pickPower(r)});if(rackChecks(oid,nr).some(i=>i.sev==='block'))skip++;else{put('racks',oid,nr);n++}});
+  if(!f.id)S.rackId=id;closeSheet();toast(f.all?`Saved; applied to ${n} more rack${n===1?'':'s'}${skip?`, ${skip} skipped`:''}`:f.id?'Rack saved':'Rack added');render();
+}
+function deleteRack(id){
+  const X=D();const n=devsIn(id).length;if(n){toast(`Move or delete the ${n} device${n>1?'s':''} in ${rackTag(X.racks[id])} first.`);return false}
+  const undo=[['racks',id,X.racks[id]]];del('racks',id);S.sel=S.sel.filter(k=>k!=='rack:'+id);toast('Rack deleted',undo);return true;
+}
+function openRowGen(){const p=P();const df=Object.assign({},DEF_DEFAULTS,p.defaults||{});const used=new Set(rowsList());let row='A';for(let i=0;i<26;i++){const L=String.fromCharCode(65+i);if(!used.has(L)){row=L;break}}
+  const sp=freeSpot();openSheet({kind:'row',g:{row,start:1,count:6,x:sp.x,y:sp.y,rot:0,width:df.width,depth:df.depth,u:df.u,kw:df.kw}})}
+FORMS.row=()=>{const g=S.form.g;
+  const body=`<p class="muted" style="margin:0">Places a straight run of racks side by side, for an uncontained row, a colocation cage or a meet-me room.</p><fieldset><div class="fg">${fld('Row label',inp('row',g.row,'text','maxlength="8"'))}${fld('First position no.',inp('start',g.start,'number','min="1" step="1"'))}${fld('Number of racks',inp('count',g.count,'number','min="1" max="60" step="1"'))}${fld('Orientation',selF('rot',g.rot,FACING))}${geoFields(g)}${dimSel(g)}</div></fieldset>`;
+  return {title:'Add a row of racks',body,right:`<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="fSave" data-act="save-row">Create racks</button>`}};
+ISSUES.row=f=>{const g=f.g;const I=[];const B=m=>I.push({sev:'block',msg:m});
+  if(!String(g.row).trim())B('Enter a row label.');const n=num(g.count);if(!(n>=1&&n<=60&&Number.isInteger(n)))B('Number of racks must be 1 to 60.');if(!(num(g.start)>=1))B('First position must be 1 or more.');
+  if(!I.length)I.push(...placeIssues(genRow(g,P())));return I};
+function saveRow(){if(blocked())return;const list=genRow(S.form.g,P());list.forEach(r=>put('racks',uid('r'),r));closeSheet();toast(`${list.length} racks added`);render()}
+function openPodGen(){const p=P();const df=Object.assign({},DEF_DEFAULTS,p.defaults||{});const used=new Set(rowsList());const free=[];for(let i=0;i<26&&free.length<2;i++){const L=String.fromCharCode(65+i);if(!used.has(L))free.push(L)}
+  const sp=freeSpot();openSheet({kind:'pod',g:{rowA:free[0]||'',rowB:free[1]||'',count:8,cont:'cold',aisle:1.2,dir:'h',x:sp.x,y:sp.y,width:df.width,depth:df.depth,u:df.u,kw:df.kw,label:`Pod ${(p.zones||[]).length+1}`}})}
+FORMS.pod=()=>{const g=S.form.g;
+  const body=`<p class="muted" style="margin:0">Two facing rows with a containment zone between them. In cold aisle containment the fronts face the aisle; in hot aisle containment the rears do.</p>
+  <fieldset><div class="fg">${fld('Pod name',inp('label',g.label))}${fld('Containment',selF('cont',g.cont,[['cold','Cold aisle'],['hot','Hot aisle']]))}${fld('Rows run',selF('dir',g.dir,[['h','Left to right'],['v','Top to bottom']]))}${fld('First row label',inp('rowA',g.rowA,'text','maxlength="8"'))}${fld('Second row label',inp('rowB',g.rowB,'text','maxlength="8"'))}${fld('Racks per row',inp('count',g.count,'number','min="1" max="40" step="1"'))}${fld('Aisle width (m)',inp('aisle',g.aisle,'number','min="0.9" max="3.6" step="0.1"'))}${geoFields(g)}${dimSel(g)}</div></fieldset>`;
+  return {title:'Add a contained pod',body,right:`<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="fSave" data-act="save-pod">Create pod</button>`}};
+ISSUES.pod=f=>{const g=f.g;const I=[];const B=m=>I.push({sev:'block',msg:m});
+  if(!String(g.rowA).trim()||!String(g.rowB).trim())B('Enter both row labels.');else if(String(g.rowA).trim()===String(g.rowB).trim())B('The two rows need different labels.');
+  const n=num(g.count);if(!(n>=1&&n<=40&&Number.isInteger(n)))B('Racks per row must be 1 to 40.');if(!(num(g.aisle)>=0.9&&num(g.aisle)<=3.6))B('Aisle width must be 0.9 to 3.6 m.');
+  if(!I.length)I.push(...placeIssues(genPod(g,P()).racks));return I};
+function savePod(){if(blocked())return;const p=clone(P());const pd=genPod(S.form.g,p);p.zones=[...(p.zones||[]),pd.zone];put('project',S.pid,p);pd.racks.forEach(r=>put('racks',uid('r'),r));closeSheet();toast(`Pod added with ${pd.racks.length} racks`);render()}
+
+/* zones & cages */
+function openZone(id){const p=P();const z=id?clone((p.zones||[]).find(x=>x.id===id)):{type:'cold',label:'',...freeSpot(),w:3600,h:1200};openSheet({kind:'zone',id,z})}
+FORMS.zone=()=>{const {z,id}=S.form;
+  const body=`<fieldset><div class="fg">${fld('Containment type',selF('type',z.type,[['cold','Cold aisle'],['hot','Hot aisle']]))}${fld('Label',inp('label',z.label,'text','placeholder="e.g. Pod 1"'))}${geoFields(z,['x','y','w','h'])}</div></fieldset><p class="muted" style="margin:0">Racks are checked against zones: fronts must not face a hot aisle and rears must not exhaust into a cold aisle.</p>`;
+  return {title:id?'Edit containment zone':'Add containment zone',body,left:id?`<button class="btn danger" data-act="del-zone">Delete</button>`:'',right:`<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="fSave" data-act="save-zone">Save</button>`}};
+ISSUES.zone=f=>{const I=[];if(!(num(f.z.w)>=300&&num(f.z.h)>=300))I.push({sev:'block',msg:'Width and length must be at least 0.3 m.'});return I};
+function openCage(id){
+  const p=P();let z;if(id)z=clone((p.cages||[]).find(x=>x.id===id));
+  else{const n=(p.cages||[]).length;const cols=Object.keys(CAGE_COL);const rk=selRacks().map(i=>rr(D().racks[i]));let g;
+    if(rk.length){const x0=Math.min(...rk.map(q=>q.x))-300,y0=Math.min(...rk.map(q=>q.y))-300,x1=Math.max(...rk.map(q=>q.x+q.w))+300,y1=Math.max(...rk.map(q=>q.y+q.h))+300;g={x:x0,y:y0,w:x1-x0,h:y1-y0}}
+    else g={...freeSpot(),w:3600,h:3000};
+    z={name:`CAGE-${pad2(n+1)}`,customer:'',color:cols[n%cols.length],...g}}
+  openSheet({kind:'cage',id,z});
+}
+FORMS.cage=()=>{const {z,id}=S.form;const inside=id?racksInCage(z).length:null;
+  const body=`<fieldset><div class="fg">${fld('Cage name',inp('name',z.name,'text','maxlength="24"'))}${fld('Customer',inp('customer',z.customer,'text','placeholder="Tenant / company name"'))}${fld('Colour',selF('color',z.color,Object.entries(CAGE_COL)))}${geoFields(z,['x','y','w','h'])}</div></fieldset>
+  <p class="muted" style="margin:0">${id?`${inside} rack${inside===1?'':'s'} inside. `:''}A rack belongs to the cage its centre sits in. Use {cage} or {customer} in tag formats to put them on labels.</p>`;
+  return {title:id?`Edit ${z.name}`:'Add customer cage',body,left:id?`<button class="btn danger" data-act="del-cage">Delete</button>`:'',right:`<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="fSave" data-act="save-cage">Save</button>`}};
+ISSUES.cage=f=>{const I=[];const B=m=>I.push({sev:'block',msg:m});const z=f.z;if(!String(z.name).trim())B('Give the cage a name.');
+  if((P().cages||[]).some(c=>c.id!==f.id&&String(c.name).trim().toLowerCase()===String(z.name).trim().toLowerCase()))B(`Another cage is already called ${z.name}.`);
+  if(!(num(z.w)>=600&&num(z.h)>=600))B('Width and length must be at least 0.6 m.');
+  if((P().cages||[]).some(c=>c.id!==f.id&&inter(z,c)))I.push({sev:'warn',msg:'Overlaps another cage.'});return I};
+function saveArea(kind){const f=S.form;if(blocked())return;const p=clone(P());const key=kind+'s';p[key]=p[key]||[];const z={...f.z,x:num(f.z.x),y:num(f.z.y),w:num(f.z.w),h:num(f.z.h)};
+  if(kind==='cage'){z.name=String(z.name).trim();z.customer=String(z.customer||'').trim()}else z.label=String(z.label||'').trim();
+  if(f.id)p[key]=p[key].map(x=>x.id===f.id?{...z,id:f.id}:x);else p[key].push({...z,id:uid(kind[0])});
+  put('project',S.pid,p);closeSheet();toast(kind==='cage'?'Cage saved':'Containment zone saved');render()}
+function deleteArea(kind,id){const old=clone(P());const p=clone(P());p[kind+'s']=(p[kind+'s']||[]).filter(x=>x.id!==id);put('project',S.pid,p);S.sel=S.sel.filter(k=>k!==kind+':'+id);return ['project',S.pid,old]}
+
+/* projects */
+function projectDraft(p){p=clone(p);p.tags={...DEF_TAGS,...(p.tags||{})};p.floor=p.floor||{w:12000,h:9000};p.defaults={...DEF_DEFAULTS,...(p.defaults||{})};return p}
+function projIssues(f){const I=[];const B=m=>I.push({sev:'block',msg:m});const p=f.p;
+  if(!String(p.name).trim())B('Give the plan a name.');if(!/^[A-Za-z0-9._-]{1,12}$/.test(String(p.room||'')))B('Room code: 1–12 letters, digits, dots or dashes (e.g. DH1, SER-01).');
+  if(!(num(p.floor.w)>=3000&&num(p.floor.w)<=300000&&num(p.floor.h)>=3000&&num(p.floor.h)<=300000))B('Room width and length must be 3 to 300 m.');
+  if(f.kind==='project')Object.keys(DEF_TAGS).forEach(k=>tplErrors(k,p.tags[k]).forEach(e=>B(`${TAG_LABEL[k]} format ${e}.`)));
+  if(f.kind==='newproj'&&f.start==='pod'){const n=num(f.n);if(!(n>=1&&n<=40))B('Racks per row must be 1 to 40.');if(!(num(f.aisle)>=0.9&&num(f.aisle)<=3.6))B('Aisle width must be 0.9 to 3.6 m.')}
+  if(!(num(p.defaults.kw)>0))B('Enter the design kW per rack.');
+  return I}
+ISSUES.project=projIssues;ISSUES.newproj=projIssues;
+const defaultsFields=df=>`<div class="fg">${fld('Height (U)',selF('d.u',df.u,[42,45,47,48,52]))}${fld('Width (mm)',selF('d.width',df.width,[600,750,800]))}${fld('Depth (mm)',selF('d.depth',df.depth,[1000,1070,1200,1400]))}${fld('Design load (kW)',inp('d.kw',df.kw,'number','min="0.5" step="0.5"'))}${fld('Rating (kg)',inp('d.kg',df.kg,'number','min="100" step="50"'))}${fld('PDU per side',selF('d.pdu',df.pdu,Object.entries(PDU_PRESET).map(([k,v])=>[k,v.label])))}${fld('Outlets per PDU',inp('d.out',df.out,'number','min="1" max="60" step="1"'))}</div>`;
+FORMS.project=()=>{const p=S.form.p;
+  const body=`<fieldset><legend>Title block</legend><div class="fg w2">${fld('Plan / project name',inp('name',p.name))}${fld('Client',inp('client',p.client))}${fld('Site',inp('site',p.site))}${fld('Room code',inp('room',p.room,'text','maxlength="12" class="mono"'))}</div>
+    <div class="fg">${fld('Drawing no. prefix',inp('dwg',p.dwg))}${fld('Revision',inp('rev',p.rev))}${fld('Status',selF('status',p.status||'For review',['For review','For approval','For construction','As built']))}${fld('Drawn by',inp('drawn',p.drawn))}${fld('Checked by',inp('checked',p.checked))}</div></fieldset>
+  <fieldset><legend>Room</legend><div class="fg">${fld('Room width (m)',inp('floor.wm',m2(p.floor.w),'number','min="3" step="0.6"'))}${fld('Room length (m)',inp('floor.hm',m2(p.floor.h),'number','min="3" step="0.6"'))}</div></fieldset>
+  <fieldset><legend>Tag formats</legend><p class="muted" style="margin:0">Write each format with fields in braces. Add <span class="mono">:2</span>, <span class="mono">:3</span> or <span class="mono">:4</span> to pad numbers with zeros, e.g. <span class="mono">{pos:2}</span> gives 03. Any single rack, device or cable can still override its tag.</p>
+    ${Object.keys(DEF_TAGS).map(k=>`<div style="display:grid;gap:4px">${fld(TAG_LABEL[k],inp('tags.'+k,p.tags[k],'text','class="mono" autocomplete="off" spellcheck="false"'))}<div class="tokens">${TAG_TOKENS[k].map(t=>'{'+t+'}').join(' ')}</div></div>`).join('')}
+    <div><button class="btn sm" data-act="tags-reset">Reset to TIA-606 style</button></div></fieldset>
+  <fieldset><legend>New rack defaults</legend>${defaultsFields(p.defaults)}</fieldset>`;
+  return {title:'Plan settings',body,left:`<button class="btn danger" data-act="del-proj">Delete plan</button>`,right:`<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="fSave" data-act="save-proj">Save</button>`}};
+FORMS.newproj=()=>{const f=S.form,p=f.p;
+  const body=`<fieldset><legend>Plan</legend><div class="fg w2">${fld('Plan / project name',inp('name',p.name,'text','placeholder="e.g. Data Hall 1"'))}${fld('Client',inp('client',p.client))}${fld('Site',inp('site',p.site))}${fld('Room code',inp('room',p.room,'text','maxlength="12" class="mono"'))}</div>
+    <div class="fg">${fld('Room width (m)',inp('floor.wm',m2(p.floor.w),'number','min="3" step="0.6"'))}${fld('Room length (m)',inp('floor.hm',m2(p.floor.h),'number','min="3" step="0.6"'))}</div></fieldset>
+  <fieldset><legend>Start with</legend><div class="fg">${fld('Layout',selF('start',f.start,[['pod','One contained pod'],['empty','Empty floor (place racks yourself)']]))}${f.start==='pod'?fld('Containment',selF('cont',f.cont,[['cold','Cold aisle'],['hot','Hot aisle']]))+fld('Racks per row',inp('n',f.n,'number','min="1" max="40" step="1"'))+fld('Aisle width (m)',inp('aisle',f.aisle,'number','min="0.9" max="3.6" step="0.1"')):''}</div></fieldset>
+  <fieldset><legend>Default rack</legend>${defaultsFields(p.defaults)}</fieldset>`;
+  return {title:'New data hall plan',body,right:`<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="fSave" data-act="create-proj">Create plan</button>`}};
+function normProject(p){p=clone(p);p.name=String(p.name).trim();p.room=String(p.room).trim().toUpperCase();['u','width','depth','kw','kg','out'].forEach(k=>p.defaults[k]=num(p.defaults[k]));p.floor={w:num(p.floor.w),h:num(p.floor.h)};p.v=2;return p}
+function createProject(){
+  const f=S.form;if(blocked())return;const pid=uid('p');const p=normProject(f.p);p.tags={...DEF_TAGS};p.zones=[];p.cages=[];p.createdAt=Date.now();let racks=[];
+  if(f.start==='pod'){const df=p.defaults;const pd=genPod({rowA:'A',rowB:'B',count:num(f.n),cont:f.cont,aisle:num(f.aisle),dir:'h',x:1200,y:1200,width:df.width,depth:df.depth,u:df.u,kw:df.kw,label:'Pod 1'},p);
+    p.zones.push(pd.zone);racks=pd.racks;p.floor.w=Math.max(p.floor.w,2400+num(f.n)*df.width);p.floor.h=Math.max(p.floor.h,2400+2*df.depth+num(f.aisle)*1000+1200)}
+  if(!put('project',pid,p,pid))return;racks.forEach(r=>put('racks',uid('r'),r,pid));
+  closeSheet();switchProject(pid);S.view='floor';toast('Plan created');render();
+}
+function deleteProject(){
+  const pid=S.pid;const X=dataFor(pid);
+  ['cables','devices','racks'].forEach(k=>Object.keys(X[k]).forEach(id=>del(k,id,pid)));del('project',pid,pid);delete S.data[pid];
+  closeSheet();switchProject(Object.keys(S.projects)[0]||null);toast('Plan deleted');render();
+}
+function switchProject(pid){S.pid=pid;S.rackId=null;S.cabRack='';S.sel=[];S.arrange=false;S.ver++;subscribeProject();saveCache();setTimeout(migrateLegacy,0)}
+
+/* add menu, import */
+FORMS.addmenu=()=>({title:'Add to floor',body:`<div class="menu">
+  <button data-act="add-rack"><b>Single rack</b><span>Place one rack anywhere, at any orientation.</span></button>
+  <button data-act="add-row"><b>Row of racks</b><span>A straight run of racks for an open row, a cage or a meet-me room.</span></button>
+  <button data-act="add-pod"><b>Contained pod</b><span>Two facing rows with hot or cold aisle containment between them.</span></button>
+  <button data-act="add-zone"><b>Containment zone</b><span>Mark a hot or cold aisle area so rack orientation is checked against it.</span></button>
+  <button data-act="add-cage"><b>Customer cage</b><span>${selRacks().length?`Draws a cage around the ${selRacks().length} selected rack${selRacks().length>1?'s':''}.`:'Colocation area with a customer name and colour. Select racks in Arrange first to fit the cage around them.'}</span></button></div>`,right:'<button class="btn" data-act="close">Cancel</button>'});
+function readPlanFile(file){
+  const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);if(j.format!=='rackplan'||!j.project||typeof j.racks!=='object')throw 0;openSheet({kind:'import',j})}catch(e){toast('That file is not a RackPlan plan file.')}};rd.readAsText(file);
+}
+FORMS.import=()=>{const j=S.form.j;const mine=j.pid&&S.projects[j.pid];
+  const body=`<div class="card" style="display:grid;gap:4px"><b>${esc(j.project.name||'Plan')}</b><span class="muted">${Object.keys(j.racks||{}).length} racks · ${Object.keys(j.devices||{}).length} devices · ${Object.keys(j.cables||{}).length} patch cords${j.exported?' · saved '+esc(String(j.exported).slice(0,10)):''}</span></div>
+  ${mine?`<p class="muted" style="margin:0">You already have this plan here. Replace your copy with the file, or keep both.</p>`:'<p class="muted" style="margin:0">This plan will be added to your plans.</p>'}`;
+  return {title:'Open plan file',body,right:`<button class="btn" data-act="close">Cancel</button>${mine?'<button class="btn" data-act="import" data-mode="new">Keep both</button><button class="btn primary" data-act="import" data-mode="replace">Replace my copy</button>':'<button class="btn primary" data-act="import" data-mode="new">Open plan</button>'}`}};
+function importPlan(mode){
+  const j=S.form.j;const ok=s=>/^[A-Za-z0-9_\-.~:@+]{1,120}$/.test(s);const exists=j.pid&&S.projects[j.pid];
+  const pid=mode==='replace'&&exists?j.pid:(!exists&&j.pid&&ok(j.pid)?j.pid:uid('p'));const p=clone(j.project);delete p.updatedAt;
+  if(mode!=='replace'&&exists)p.name=(p.name||'Plan')+' (copy)';
+  if(mode==='replace'){const X=dataFor(pid);['racks','devices','cables'].forEach(k=>Object.keys(X[k]).forEach(id=>{if(!(j[k]||{})[id])del(k,id,pid)}))}
+  if(!put('project',pid,p,pid))return;
+  ['racks','devices','cables'].forEach(k=>Object.entries(j[k]||{}).forEach(([id,v])=>{if(ok(id)&&v&&typeof v==='object'){const o=clone(v);delete o.updatedAt;put(k,id,o,pid)}}));
+  closeSheet();switchProject(pid);toast(mode==='replace'?'Plan replaced from file':'Plan opened');render();
+}
+
+/* ---------- floor arrange ---------- */
+function overlapAmong(changed){const all={...D().racks,...changed};
+  for(const [id,r] of Object.entries(changed)){const a=rr(r);for(const [oid,o] of Object.entries(all)){if(oid!==id&&inter(a,rr(o)))return `${rackTag(r)} would overlap ${rackTag(o)}`}}return ''}
+function commitMove(dx,dy){
+  if(!dx&&!dy)return;const X=D();const p=clone(P());const nr={};
+  selRacks().forEach(id=>{const r=X.racks[id];nr[id]={...r,x:num(r.x)+dx,y:num(r.y)+dy}});
+  const clash=overlapAmong(nr);if(clash){toast(`Can’t place there: ${clash}.`);scheduleRender();return}
+  let pc=false;S.sel.forEach(k=>{const [kind,id]=k.split(':');if(kind==='zone'||kind==='cage'){const o=(p[kind+'s']||[]).find(z=>z.id===id);if(o){o.x=num(o.x)+dx;o.y=num(o.y)+dy;pc=true}}});
+  Object.entries(nr).forEach(([id,r])=>put('racks',id,r));if(pc)put('project',S.pid,p);scheduleRender();
+}
+function rotateSel(){const X=D();const nr={};
+  selRacks().forEach(id=>{const r=X.racks[id];const q=rr(r);const cx=q.x+q.w/2,cy=q.y+q.h/2;const n={...r,rot:(num(r.rot)+90)%360};const q2=rr({...n,x:0,y:0});n.x=Math.round(cx-q2.w/2);n.y=Math.round(cy-q2.h/2);nr[id]=n});
+  const c=overlapAmong(nr);if(c){toast(`Can’t rotate: ${c}.`);return}Object.entries(nr).forEach(([id,r])=>put('racks',id,r));render()}
+function markSel(){const svg=$('#floorSvg');if(svg)svg.querySelectorAll('[data-kind]').forEach(g=>g.classList.toggle('sel',S.sel.includes(g.dataset.kind+':'+g.dataset.id)));const t=$('#floorTools');if(t)t.innerHTML=toolsHTML()}
+function svgPt(svg,e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+document.addEventListener('pointerdown',e=>{
+  if(!S.arrange||S.form)return;const g=e.target.closest('#floorSvg [data-kind]');if(!g)return;
+  const svg=$('#floorSvg');const key=g.dataset.kind+':'+g.dataset.id;const multi=S.multi||e.shiftKey;const was=S.sel.includes(key);
+  if(!was){S.sel=multi?[...S.sel,key]:[key];markSel()}
+  const els=S.sel.map(k=>{const [kind,id]=k.split(':');return svg.querySelector(`[data-kind="${kind}"][data-id="${id}"]`)}).filter(Boolean);
+  S.drag={svg,p0:svgPt(svg,e),dx:0,dy:0,moved:false,key,toggle:was&&multi,els};
+  try{svg.setPointerCapture(e.pointerId)}catch(err){}e.preventDefault();
+});
+document.addEventListener('pointermove',e=>{
+  const d=S.drag;if(!d)return;const p=svgPt(d.svg,e);const st=num(S.snap,100);
+  const dx=Math.round((p.x-d.p0.x)/st)*st,dy=Math.round((p.y-d.p0.y)/st)*st;if(dx===d.dx&&dy===d.dy)return;
+  d.dx=dx;d.dy=dy;d.moved=true;d.els.forEach(el=>el.setAttribute('transform',`translate(${dx} ${dy})`));
+});
+function endDrag(){const d=S.drag;if(!d)return;S.drag=null;S.noClick=true;setTimeout(()=>{S.noClick=false},0);
+  if(d.moved&&(d.dx||d.dy))commitMove(d.dx,d.dy);
+  else{d.els.forEach(el=>el.removeAttribute('transform'));if(d.toggle){S.sel=S.sel.filter(k=>k!==d.key);markSel()}}}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+
+/* ---------- export ---------- */
+const LIBS={pdf:'/assets/jspdf.umd.min.js',xlsx:'/assets/xlsx.full.min.js'};
+const libP={};
+function lib(k){if((k==='pdf'&&window.jspdf)||(k==='xlsx'&&window.XLSX))return Promise.resolve();
+  return libP[k]||(libP[k]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=LIBS[k];s.onload=()=>res();s.onerror=()=>{delete libP[k];s.remove();rej(new Error('lib'))};document.head.appendChild(s)}))}
+const MIME={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',json:'application/json',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
+async function saveFile(name,data){
+  if(S.dl){try{await S.dl.save({filename:name,data});toast('Saved '+name)}catch(e){const c=e&&e.code;if(c==='declined')return;if(c==='rate_limited'){toast('Finish the open save prompt first.');return}if(c==='unavailable'||c==='not_granted'){S.dl=null;render()}toast('Could not save the file ('+(c||'error')+').')}return}
+  if(inClaude()){toast('File saving works in the Claude app or on claude.ai.');return}
+  const ext=name.split('.').pop();const blob=data instanceof Blob?data:new Blob([data],{type:MIME[ext]||'application/octet-stream'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('Saved '+name);
+}
+const slug=s=>String(s||'plan').replace(/[^A-Za-z0-9-]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'plan';
+const svgSize=svg=>{const m=svg.match(/^<svg[^>]*?width="([\d.]+)"[^>]*?height="([\d.]+)"/);return [num(m?.[1],1000),num(m?.[2],700)]};
+function rasterize(svg,scale){return new Promise((res,rej)=>{const [W,H]=svgSize(svg);const s=Math.min(scale,Math.sqrt(15e6/(W*H)));const img=new Image();
+  img.onload=()=>{try{const c=document.createElement('canvas');c.width=Math.round(W*s);c.height=Math.round(H*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);res({canvas:c,W,H})}catch(e){rej(e)}};
+  img.onerror=()=>rej(new Error('img'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+const canvasBlob=(c,type,q)=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),type,q));
+async function exportPages(pages,base,force){
+  const f=force||S.fmt;if(!pages.length)return;if(S.exporting){toast('An export is already running.');return}S.exporting=true;
+  try{
+    if(f==='svg'){await saveFile(base+'.svg',pages[0]);return}
+    if(f==='png'||f==='jpg'){toast('Preparing image…');const {canvas}=await rasterize(pages[0],3);await saveFile(base+'.'+f,await canvasBlob(canvas,f==='jpg'?'image/jpeg':'image/png',.93));return}
+    toast(pages.length>1?`Preparing ${pages.length}-page PDF…`:'Preparing PDF…');
+    try{await lib('pdf')}catch(e){toast('PDF export needs an internet connection the first time it runs.');return}
+    const {jsPDF}=window.jspdf;let doc=null;
+    for(const pg of pages){const {canvas,W,H}=await rasterize(pg,3);const o=W>=H?'landscape':'portrait';
+      if(!doc)doc=new jsPDF({orientation:o,unit:'mm',format:S.paper,compress:true});else doc.addPage(S.paper,o);
+      const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),m=8,k=Math.min((pw-2*m)/W,(ph-2*m)/H);
+      doc.addImage(canvas.toDataURL('image/png'),'PNG',(pw-W*k)/2,(ph-H*k)/2,W*k,H*k,undefined,'FAST')}
+    doc.setProperties({title:base,creator:'RackPlan DC'});await saveFile(base+'.pdf',new Blob([doc.output('arraybuffer')],{type:'application/pdf'}));
+  }catch(e){toast('Could not create the file. Try SVG, or a smaller paper size.')}finally{S.exporting=false}
+}
+const baseName=suffix=>`${slug(P().dwg||'DC')}_${slug(suffix)}_rev${slug(P().rev||'A')}`;
+const rackPage=(rid,sheet)=>{const r=D().racks[rid];return elevSheet(`Rack Elevation ${rackTag(r)}`,[{rid,face:'front'},{rid,face:'rear'}],rid,slug(rackTag(r)),sheet)};
+const footOf=rid=>{const pw=rackPower(rid);return `${kw(pw.total)} / ${D().racks[rid].kw} kW`};
+function exportDrawing(kind){
+  const p=P();
+  if(kind==='floor')return exportPages([floorSheet()],baseName('floor-plan'));
+  if(kind==='rack'){if(!D().racks[S.rackId])return;return exportPages([rackPage(S.rackId)],baseName(rackTag(D().racks[S.rackId])+'-elevation'))}
+  if(kind==='row'){const list=racksSorted().filter(([,r])=>String(r.row)===S.expRow);if(!list.length)return;
+    return exportPages([elevSheet(`Row ${S.expRow} Elevation`,list.map(([rid])=>({rid,face:'front',foot:footOf(rid)})),null,'ROW-'+slug(S.expRow))],baseName('row-'+S.expRow+'-elevation'))}
+  if(kind==='cage'){const c=(p.cages||[]).find(x=>x.id===S.expCage);if(!c)return;const list=racksInCage(c);if(!list.length){toast(`${c.name} has no racks inside it yet.`);return}
+    return exportPages([elevSheet(`${c.name}${c.customer?' – '+c.customer:''} Elevation`,list.map(([rid])=>({rid,face:'front',foot:footOf(rid)})),null,slug(c.name))],baseName(c.name+'-elevation'))}
+  if(kind==='all'){const list=racksSorted();const n=list.length+1;return exportPages([floorSheet(),...list.map(([rid],i)=>rackPage(rid,`${i+2} of ${n}`))],baseName('drawing-set'),'pdf')}
+}
+function schedules(){
+  const X=D(),p=P();const k=v=>Math.round(v/10)/100;const R=racksSorted();
+  const racks=[['Rack tag','Row','Position','Cage','Customer','X (m)','Y (m)','Front faces','Height (U)','Width (mm)','Depth (mm)','Design load (kW)','IT load (kW)','Front U free','Equipment weight (kg)','Rating (kg)','PDU A','PDU A feed','PDU B','PDU B feed']];
+  R.forEach(([rid,r])=>{const c=cageOf(r);racks.push([rackTag(r),r.row,num(r.pos),c?.name||'',c?.customer||'',num(r.x)/1000,num(r.y)/1000,FACE_N[num(r.rot)%360]||'Down',num(r.u),num(r.width),num(r.depth),num(r.kw),k(rackPower(rid).total),openFrontU(rid),Math.round(devsIn(rid).reduce((s,[,d])=>s+num(d.kg),0)),num(r.kg),pduName(r,'A'),r.pdus?.A?.feed||'',pduName(r,'B'),r.pdus?.B?.feed||''])});
+  const eq=[['Rack','Equipment tag','Name','Type','Make / model','Serial','Asset tag','U from','U to','Height (U)','Face','Depth','Airflow','Power (W)','PSUs','PDU A outlet','PDU B outlet','Weight (kg)','Ports','Customer','Notes']];
+  R.forEach(([rid,r])=>{const c=cageOf(r);devsIn(rid).reverse().forEach(([,d])=>eq.push([rackTag(r),devTag(d),d.name,TYPES[d.type]?.label||d.type,d.model||'',d.serial||'',d.asset||'',num(d.u),num(d.u)+num(d.h)-1,num(d.h),d.face,d.depth,{F2B:'Front to back',B2F:'Back to front',none:'None'}[d.air]||d.air,num(d.w),num(d.psu),num(d.oa)?outletTag(r,'A',d.oa):'',num(d.ob)?outletTag(r,'B',d.ob):'',num(d.kg),(d.ports||[]).map(g=>`${g.n}× ${g.t}`).join(' + '),c?.customer||'',d.notes||'']))});
+  const cab=[['Cable tag','End A rack','End A port','End A type','End B rack','End B port','End B type','Cable type','Length (m)','Colour','Label at end A','Label at end B','Notes']];
+  Object.values(X.cables).sort((a,b)=>num(a.no)-num(b.no)).forEach(c=>{const a=portTag(c.a?.d,c.a?.k),b=portTag(c.b?.d,c.b?.k);const da=X.devices[c.a?.d],db=X.devices[c.b?.d];
+    cab.push([cabNo(c),rackTag(X.racks[da?.rack]),a,portInfo(c.a?.d,c.a?.k)?.t||'',rackTag(X.racks[db?.rack]),b,portInfo(c.b?.d,c.b?.k)?.t||'',c.media,num(c.len),c.color,cabEnd(c,a,b),cabEnd(c,b,a),c.notes||''])});
+  const pow=[['Rack','Customer','Design load (kW)','IT load (kW)','PDU A','PDU A feed','PDU A rating (kW)','PDU A normal (kW)','PDU A if B fails (kW)','PDU A % on failover','PDU B','PDU B feed','PDU B rating (kW)','PDU B normal (kW)','PDU B if A fails (kW)','PDU B % on failover','Outlets used A','Outlets used B']];
+  R.forEach(([rid,r])=>{const pw=rackPower(rid);const ds=devsIn(rid);const c=cageOf(r);
+    pow.push([rackTag(r),c?.customer||'',num(r.kw),k(pw.total),pduName(r,'A'),r.pdus.A.feed||'',k(pw.capA),k(pw.An),k(pw.Af),pw.capA?Math.round(pw.Af/pw.capA*100)/100:'',pduName(r,'B'),r.pdus.B.feed||'',k(pw.capB),k(pw.Bn),k(pw.Bf),pw.capB?Math.round(pw.Bf/pw.capB*100)/100:'',`${ds.filter(([,d])=>num(d.oa)).length}/${r.pdus.A.out}`,`${ds.filter(([,d])=>num(d.ob)).length}/${r.pdus.B.out}`])});
+  const lab=[['Label type','Label text','Fixed to']];
+  R.forEach(([rid,r])=>{lab.push(['Rack',rackTag(r),'Rack top, front and rear']);['A','B'].forEach(f=>lab.push(['PDU',`${pduName(r,f)} · ${r.pdus[f].feed||''}`,`PDU ${f} head`]));
+    devsIn(rid).reverse().forEach(([,d])=>{lab.push(['Equipment',`${devTag(d)} ${d.name}`,'Equipment front']);['A','B'].forEach(f=>{const o=num(f==='A'?d.oa:d.ob);if(o)lab.push(['Power cord',`${outletTag(r,f,o)} → ${devTag(d)}`,'Both ends of power cord'])})})});
+  Object.values(X.cables).sort((a,b)=>num(a.no)-num(b.no)).forEach(c=>{const a=portTag(c.a?.d,c.a?.k),b=portTag(c.b?.d,c.b?.k);lab.push(['Patch cord end A',cabEnd(c,a,b),'Cord, 50 mm from end A']);lab.push(['Patch cord end B',cabEnd(c,b,a),'Cord, 50 mm from end B'])});
+  const cust=[['Cage','Customer','Racks','Rack tags','IT load (kW)','Design load (kW)','Cage area (m²)']];
+  (p.cages||[]).forEach(c=>{const rs=racksInCage(c);cust.push([c.name,c.customer||'',rs.length,rs.map(([,r])=>rackTag(r)).join(', '),k(rs.reduce((s,[id])=>s+rackPower(id).total,0)),rs.reduce((s,[,r])=>s+num(r.kw),0),Math.round(c.w*c.h/1e4)/100])});
+  const proj=[['Plan',p.name||''],['Client',p.client||''],['Site',p.site||''],['Room',p.room||''],['Drawing no. prefix',p.dwg||''],['Revision',p.rev||''],['Status',p.status||''],['Drawn by',p.drawn||''],['Checked by',p.checked||''],['Exported',new Date().toLocaleString()],['',''],['Racks',R.length],['Devices',Object.keys(X.devices).length],['Patch cords',Object.keys(X.cables).length],['Total IT load (kW)',k(R.reduce((s,[id])=>s+rackPower(id).total,0))]];
+  const out={Project:proj,Racks:racks,Equipment:eq,'Patch cords':cab,Power:pow,Labels:lab};if((p.cages||[]).length)out.Customers=cust;return out;
+}
+async function exportXlsx(which){
+  try{await lib('xlsx')}catch(e){toast('Excel export needs an internet connection the first time it runs.');return}
+  try{const sh=schedules();const wb=XLSX.utils.book_new();const keys=which==='all'?Object.keys(sh):['Project',which];
+    keys.forEach(k=>{const rows=sh[k];if(!rows)return;const ws=XLSX.utils.aoa_to_sheet(rows);const nc=Math.max(...rows.map(r=>r.length));
+      ws['!cols']=Array.from({length:nc},(_,ci)=>({wch:Math.min(48,Math.max(8,...rows.map(r=>String(r[ci]??'').length+2)))}));
+      if(k!=='Project'&&rows.length>1)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-1,c:nc-1}})};
+      XLSX.utils.book_append_sheet(wb,ws,k.slice(0,31))});
+    const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    await saveFile(`${slug(P().name)}_${which==='all'?'schedules':slug(which)}.xlsx`,new Blob([out],{type:MIME.xlsx}));
+  }catch(e){toast('Could not build the Excel file.')}
+}
+function exportJSON(){const X=D();saveFile(`${slug(P().name)}_plan_${today()}.json`,JSON.stringify({format:'rackplan',version:2,pid:S.pid,exported:new Date().toISOString(),project:P(),racks:X.racks,devices:X.devices,cables:X.cables},null,1))}
+
+/* ---------- toast & undo ---------- */
+let toastT=0;
+function toast(msg,undo){const t=$('#toast');S.undo=undo||null;t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button data-act="undo">Undo</button>':''}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;S.undo=null},undo?7000:3200)}
+function doUndo(){const u=S.undo;if(!u)return;[...u].reverse().forEach(([k,id,data])=>put(k,id,data));S.undo=null;$('#toast').hidden=true;render()}
+function arm(key,btn){if(S.armed===key)return true;S.armed=key;const txt=btn.textContent;btn.classList.add('armed');btn.textContent='Tap again to delete';setTimeout(()=>{if(S.armed===key){S.armed=null;if(btn.isConnected){btn.classList.remove('armed');btn.textContent=txt}}},4000);return false}
+
+/* ---------- events ---------- */
+document.addEventListener('click',ev=>{
+  if(S.arrange&&ev.target.closest('#floorSvg')){if(!S.noClick&&!ev.target.closest('[data-kind]')&&S.sel.length){S.sel=[];markSel()}return}
+  const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const a=el.dataset.act,id=el.dataset.id;const f=S.form;
+  switch(a){
+    case 'view':S.view=el.dataset.v;saveCache();render();window.scrollTo(0,0);break;
+    case 'new-proj':openSheet({kind:'newproj',p:projectDraft({name:'',client:'',site:'',room:'',dwg:'',rev:'A',status:'For review',drawn:'',checked:''}),start:'pod',cont:'cold',n:8,aisle:1.2});break;
+    case 'edit-proj':if(P())openSheet({kind:'project',p:projectDraft(P())});break;
+    case 'save-proj':if(!blocked()){const p=normProject(f.p);put('project',S.pid,p);closeSheet();toast('Plan settings saved');render()}break;
+    case 'tags-reset':f.p.tags={...DEF_TAGS};renderSheet();break;
+    case 'del-proj':if(arm('proj',el))deleteProject();break;
+    case 'create-proj':createProject();break;
+    
+    case 'open-rack':S.rackId=id;S.view='elev';saveCache();render();window.scrollTo(0,0);break;
+    case 'rack-step':{const l=racksSorted();const i=l.findIndex(([x])=>x===S.rackId);const n=l[(i+num(el.dataset.d)+l.length)%l.length];if(n){S.rackId=n[0];saveCache();render()}break}
+    case 'face':S.face=el.dataset.f;saveCache();render();break;
+    case 'edit-rack':openRack(id);break;
+    case 'save-rack':saveRack();break;
+    case 'del-rack':if(devsIn(f.id).length){toast(`Move or delete the equipment in this rack first.`);break}if(arm('rack',el)){deleteRack(f.id);closeSheet();render()}break;
+    case 'add-dev':openDevice(null,S.rackId,num(el.dataset.u)||0,el.dataset.face||'front');break;
+    case 'edit-dev':openDevice(id);break;
+    case 'save-dev':saveDevice();break;
+    case 'auto-outlet':autoOutlet();break;
+    case 'pg-add':f.d.ports.push({n:24,t:'RJ45',p:''});renderSheet();break;
+    case 'pg-del':f.d.ports.splice(num(el.dataset.i),1);renderSheet();break;
+    case 'del-dev':if(arm('dev',el)){const X=D();const undo=[['devices',f.id,X.devices[f.id]]];
+      Object.entries(X.cables).filter(([,c])=>c.a?.d===f.id||c.b?.d===f.id).forEach(([cid,c])=>{undo.push(['cables',cid,c]);del('cables',cid)});
+      del('devices',f.id);closeSheet();toast(`Device deleted${undo.length>1?` with ${undo.length-1} patch cord${undo.length>2?'s':''}`:''}`,undo);render()}break;
+    case 'add-cable':openCable(null);break;
+    case 'edit-cable':openCable(id);break;
+    case 'save-cable':saveCable();break;
+    case 'use-len':f.c.len=num(el.dataset.v);renderSheet();break;
+    case 'del-cable':if(arm('cab',el)){const undo=[['cables',f.id,D().cables[f.id]]];del('cables',f.id);closeSheet();toast('Patch cord deleted',undo);render()}break;
+    case 'add-bulk':openBulk();break;
+    case 'save-bulk':saveBulk();break;
+    case 'close':closeSheet();break;
+    case 'undo':doUndo();break;
+    /* floor */
+    case 'colorby':S.colorBy=el.dataset.v;saveCache();render();break;
+    case 'zoom':{const Z=[0.02,0.028,0.035,0.05,0.07,0.1,0.14];let i=Z.findIndex(z=>z>=S.zoom-1e-9);if(i<0)i=3;S.zoom=Z[Math.max(0,Math.min(Z.length-1,i+num(el.dataset.d)))];saveCache();render();break}
+    case 'arrange':S.arrange=!S.arrange;if(!S.arrange)S.sel=[];render();break;
+    case 'add-menu':openSheet({kind:'addmenu'});break;
+    case 'add-rack':openNewRack();break;
+    case 'add-row':openRowGen();break;
+    case 'add-pod':openPodGen();break;
+    case 'add-zone':openZone(null);break;
+    case 'add-cage':openCage(null);break;
+    case 'save-row':saveRow();break;
+    case 'save-pod':savePod();break;
+    case 'edit-zone':openZone(id);break;
+    case 'edit-cage':openCage(id);break;
+    case 'save-zone':saveArea('zone');break;
+    case 'save-cage':saveArea('cage');break;
+    case 'del-zone':if(arm('zone',el)){const u=deleteArea('zone',f.id);closeSheet();toast('Containment zone deleted',[u]);render()}break;
+    case 'del-cage':if(arm('cage',el)){const u=deleteArea('cage',f.id);closeSheet();toast('Cage deleted',[u]);render()}break;
+    case 'sel-row':{const rows=new Set(selRacks().map(i=>String(D().racks[i].row)));const add=racksSorted().filter(([,r])=>rows.has(String(r.row))).map(([i])=>'rack:'+i);S.sel=[...new Set([...S.sel,...add])];markSel();break}
+    case 'rotate':rotateSel();break;
+    case 'nudge':commitMove(num(el.dataset.dx)*S.snap,num(el.dataset.dy)*S.snap);break;
+    case 'sel-edit':{const [k,i]=S.sel[0].split(':');if(k==='rack')openRack(i);else if(k==='zone')openZone(i);else openCage(i);break}
+    case 'sel-del':if(arm('sel',el)){const X=D();const busy=selRacks().filter(i=>devsIn(i).length);if(busy.length){toast(`Move or delete the equipment in ${busy.slice(0,3).map(i=>rackTag(X.racks[i])).join(', ')} first.`);break}
+      const undo=[];const old=clone(P());let pc=false;S.sel.forEach(k=>{const [kind,i]=k.split(':');if(kind==='rack'&&X.racks[i]){undo.push(['racks',i,X.racks[i]]);del('racks',i)}else pc=true});
+      if(pc){const p=clone(P());const zs=new Set(S.sel.filter(k=>k.startsWith('zone:')).map(k=>k.slice(5))),cs=new Set(S.sel.filter(k=>k.startsWith('cage:')).map(k=>k.slice(5)));p.zones=(p.zones||[]).filter(z=>!zs.has(z.id));p.cages=(p.cages||[]).filter(c=>!cs.has(c.id));put('project',S.pid,p);undo.push(['project',S.pid,old])}
+      const n=S.sel.length;S.sel=[];toast(`${n} item${n>1?'s':''} deleted`,undo);render()}break;
+    case 'sel-clear':S.sel=[];markSel();break;
+    /* export */
+    case 'fmt':S.fmt=el.dataset.v;saveCache();render();break;
+    case 'exp-floor':exportDrawing('floor');break;
+    case 'exp-rack':exportDrawing('rack');break;
+    case 'exp-row':exportDrawing('row');break;
+    case 'exp-cage':exportDrawing('cage');break;
+    case 'exp-all':exportDrawing('all');break;
+    case 'exp-xlsx':exportXlsx(el.dataset.k);break;
+    case 'exp-json':exportJSON();break;
+    case 'restore':if(S.readOnly){toast('You have view-only access to this plan.');break}$('#restoreFile').value='';$('#restoreFile').click();break;
+    case 'import':importPlan(el.dataset.mode);break;
+  }
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target;
+  if(t.id==='restoreFile'){if(t.files[0])readPlanFile(t.files[0]);return}
+  const c=t.dataset.chg;
+  if(c){if(c==='proj'&&t.value){switchProject(t.value);render()}else if(c==='rack'){S.rackId=t.value;saveCache();render()}else if(c==='cabRack'){S.cabRack=t.value;saveCache();render()}
+    else if(c==='expRow'){S.expRow=t.value}else if(c==='expCage'){S.expCage=t.value}else if(c==='paper'){S.paper=t.value;saveCache()}else if(c==='snap'){S.snap=num(t.value,100);saveCache()}else if(c==='multi'){S.multi=t.checked}return}
+  if(t.dataset.f&&S.form)setField(t,true);
+});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.f&&S.form&&t.tagName!=='SELECT'&&t.type!=='checkbox')setField(t,false)});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.form)closeSheet()});
+const MM={xm:'x',ym:'y',wm:'w',hm:'h'};
+function setField(t,isChange){
+  const f=S.form,k=t.dataset.f,v=t.type==='checkbox'?t.checked:t.value;let rerender=isChange&&t.tagName==='SELECT';
+  if(f.kind==='device'){const d=f.d;
+    if(k==='type'){applyType(d,v)}
+    else if(k.startsWith('pg.')){const [,i,p]=k.split('.');d.ports[num(i)][p]=p==='n'?num(v):v}
+    else d[k]=['u','h','w','psu','oa','ob','kg'].includes(k)?num(v):v;
+    if(k==='psu'&&num(v)===0){d.oa=0;d.ob=0}
+  }else if(f.kind==='cable'){
+    if(k==='ra'||k==='rb'){f[k]=v;f.c[k[1]]={d:'',k:''}}
+    else if(/^[ab]\.d$/.test(k)){f.c[k[0]]={d:v,k:''}}
+    else if(/^[ab]\.k$/.test(k)){f.c[k[0]].k=v;const ta=portInfo(f.c.a.d,f.c.a.k)?.t,tb=portInfo(f.c.b.d,f.c.b.k)?.t;const m=mediaFor(ta,tb);if(!m.includes(f.c.media))f.c.media=m[0]||''}
+    else f.c[k]=v;
+  }else if(f.kind==='bulk'){
+    if(k==='ra'||k==='rb'){f[k]=v;f['d'+k[1]]='';f['s'+k[1]]=0}
+    else if(k==='da'||k==='db'){f[k]=v;f['s'+k[1]]=0}
+    else f[k]=v;
+    if(rerender){const pl=bulkPlan(f);const m=mediaFor(pl?.pa[0]?.t,pl?.pb[0]?.t);if(!m.includes(f.media))f.media=m[0]||''}
+  }else if(f.kind==='rack'){const r=f.r;
+    if(/^P[AB]\./.test(k)){r.pdus[k[1]][k.slice(3)]=k.endsWith('feed')?v:num(v);if(isChange)rerender=true}
+    else if(k==='all'){f.all=v}
+    else if(MM[k])r[MM[k]]=Math.round(num(v)*1000);
+    else if(k==='row'||k==='tag')r[k]=v;
+    else r[k]=num(v);
+  }else if(f.kind==='row'||f.kind==='pod'){const g=f.g;
+    if(MM[k])g[MM[k]]=Math.round(num(v)*1000);else if(['row','rowA','rowB','cont','dir','label'].includes(k))g[k]=v;else g[k]=num(v);
+  }else if(f.kind==='zone'||f.kind==='cage'){const z=f.z;if(MM[k])z[MM[k]]=Math.round(num(v)*1000);else z[k]=v}
+  else if(f.kind==='project'||f.kind==='newproj'){const p=f.p;
+    if(k.startsWith('tags.'))p.tags[k.slice(5)]=v;
+    else if(k==='floor.wm')p.floor.w=Math.round(num(v)*1000);else if(k==='floor.hm')p.floor.h=Math.round(num(v)*1000);
+    else if(k.startsWith('d.'))p.defaults[k.slice(2)]=v;
+    else if(['start','cont','n','aisle'].includes(k))f[k]=v;
+    else p[k]=v;
+  }
+  if(rerender)renderSheet();else refreshIssues();
+}
+window.addEventListener('online',()=>{flush();renderSync()});window.addEventListener('offline',renderSync);
+
+/* ---------- boot ---------- */
+async function boot(){
+  loadCache();render();setTimeout(migrateLegacy,0);
+  if(!inClaude()){renderSync();return}
+  const safe=p=>Promise.resolve(p).catch(()=>null);
+  const [db,user,dl]=await Promise.all([safe(claude.use('db')),safe(claude.use('user')),safe(claude.use('downloads'))]);
+  S.dl=dl;S.db=db;
+  if(user&&typeof user.can==='function'){try{const c=await user.can('data.write');if(c===false)S.readOnly=true}catch(e){}}
+  if(db){S.loadT=setTimeout(()=>{if(!S.cloudOk){S.cloudSlow=true;render()}},10000);subscribeProjects();subscribeProject();flush()}
+  render();
+}
+boot();
+</script>
+
+</body>
+</html>
+
+</body></html>
