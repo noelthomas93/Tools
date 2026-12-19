@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Center Tiers in 3D: Tier I to Tier IV Explained | Noel Thomas</title>
+<meta name="description" content="Free interactive 3D model of data center Tier I, II, III and IV. Compare power, cooling, network cabling and building design side by side, then test each Tier with maintenance, failure, fire and fibre-cut scenarios.">
+<link rel="canonical" href="https://tools.noel-thomas.com/data-center-tiers-3d/">
+<meta name="author" content="Noel Thomas">
+<meta name="google-site-verification" content="OYGmtpt3SyqLsbrt0fUf3DLCGfsk9kbdaDYRBx65dTE">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Noel Thomas · Tools">
+<meta property="og:title" content="Data Center Tiers in 3D: Tier I to Tier IV | Noel Thomas"><meta property="og:url" content="https://tools.noel-thomas.com/data-center-tiers-3d/">
+<meta property="og:description" content="Compare Tier I to IV across power, cooling, network and building design, then test each one with real failure scenarios.">
+<meta property="og:image" content="https://tools.noel-thomas.com/assets/og-tiers-3d.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#121316">
+<link rel="icon" href="/assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Data Center Tiers in 3D","url":"https://tools.noel-thomas.com/data-center-tiers-3d/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Interactive 3D comparison of data center Tier I to Tier IV across electrical, mechanical, telecommunications and architectural design, with maintenance and failure scenarios.","author":{"@type":"Person","name":"Noel Thomas","url":"https://noel-thomas.com/"}}</script>
+<style>
+:root{color-scheme:dark;--bg:#0d0f13;--card:rgba(24,26,32,.9);--line:#ffffff24;--ink:#f1f3f8;--mut:#9da3b1;--acc:#93a5f1;--a:#93a5f1;--b:#f0b84a;--ok:#5bc27f;--bad:#f2707a;--warn:#f0b84a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 'Public Sans',system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:fixed;top:76px;left:0;right:0;padding:10px 16px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none;background:linear-gradient(#121316e6,#12131600)}
+#top h1{margin:0;font-size:clamp(18px,2.4vw,24px);font-weight:400;letter-spacing:-.02em}
+#top p{margin:2px 0 0;color:var(--mut);font-size:13px}
+#top a{color:var(--acc);text-decoration:none;font-weight:600;pointer-events:auto}
+#tierTag{padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap;background:#ffffff14;border:1px solid var(--line)}
+#load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut)}
+#load b{display:block;color:var(--ink);font-size:20px;font-weight:500;margin-bottom:6px}
+#panel{position:fixed;left:12px;right:12px;bottom:12px;max-width:720px;margin-inline:auto;background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:10px;max-height:44vh;overflow:auto}
+#panel h2{margin:0 0 6px;font:500 11px/1.4 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:#00000050;border-radius:12px;padding:3px;gap:3px}
+.seg button{min-height:42px;border:0;background:transparent;border-radius:9px;font-weight:600}
+.seg button small{display:block;font-size:10.5px;font-weight:500;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#121316}.seg button[aria-pressed=true] small{color:#121316b0}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.chip,.btn{min-height:38px;border:1px solid var(--line);background:#ffffff0a;border-radius:999px;padding:6px 12px;font-weight:600;font-size:13.5px}
+.chip[aria-pressed=true]{border-color:var(--acc);background:#93a5f12a}
+.btn.test[aria-pressed=true]{background:#f2707a26;border-color:var(--bad)}
+#sum{font-size:14px;color:#d8dbe4;margin:0}
+#sum b{color:#fff}
+.req{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.req li{display:grid;grid-template-columns:96px 1fr;gap:8px;font-size:13.5px;border-top:1px solid #ffffff12;padding-top:6px}
+.req li span{color:var(--mut);font-weight:600}
+#result{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:20px;width:min(560px,calc(100% - 24px));border-radius:14px;padding:12px 14px;font-size:14.5px;border:1px solid;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:6}
+@media(min-width:960px){#result{left:calc(50% + 190px)}}
+@media(max-width:959px){#result{bottom:auto;top:132px;font-size:13px;padding:9px 12px}#result b{font-size:14px}#panel{max-height:40vh}}
+#result.ok{display:block;background:#14261ce6;border-color:#5bc27f}
+#result.bad{display:block;background:#2a1518e6;border-color:#f2707a}
+#result.risk{display:block;background:#2a2212e6;border-color:#f0b84a}
+#result b{display:block;font-size:15px;margin-bottom:2px}
+#hide{position:absolute;top:8px;right:10px;min-height:30px;border:0;background:none;color:var(--mut);font-size:13px}
+#show{position:fixed;bottom:12px;right:12px;display:none;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-weight:600}
+#legend{position:fixed;right:12px;top:150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12.5px;display:grid;gap:3px}
+#legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:8px;vertical-align:middle}
+#info{position:fixed;top:150px;left:12px;width:min(340px,calc(100% - 24px));background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:14px;padding:12px 14px;display:none;z-index:5}
+#info h3{margin:0 0 4px;font-size:16px;font-weight:600}
+#info p{margin:0;color:#d8dbe4;font-size:13.5px}
+#info button{position:absolute;top:4px;right:4px;min-height:34px;min-width:34px;border:0;background:none;color:var(--mut);font-size:17px}
+#note{font-size:11.5px;color:var(--mut);margin:0}
+@media(min-width:960px){#panel{left:12px;right:auto;top:160px;bottom:auto;width:360px;max-height:calc(100vh - 176px);margin:0}#info{left:384px}}
+@media(max-width:959px){#legend{display:none}}
+@media(max-width:900px){#top{top:68px}#info{top:130px}}
+@media(max-width:600px){#top p.sub{display:none}#top h1{font-size:18px}.req li{grid-template-columns:84px 1fr}#tierTag{font-size:12px;white-space:normal;max-width:44%;text-align:center}}
+</style>
+<style>
+.top{position:sticky;top:0;z-index:20;isolation:isolate;border-bottom:1px solid #ffffff1f}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(18,19,22,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px}
+.brand{display:flex;align-items:center}.brand img{display:block;width:162px;height:auto}
+.menu{display:flex;gap:26px;align-items:center}
+.menu a,.mnav nav a{color:#f1f3f8;text-decoration:none;font-size:16px}
+.menu a:hover,.mnav nav a:hover,.menu a[aria-current]{color:#93a5f1}
+.top .pill{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 22px;border-radius:999px;background:#93a5f1;color:#121316!important;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 8px 28px -10px rgba(147,165,241,.75);transition:transform .2s ease,box-shadow .2s ease}
+.top .pill:hover{transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(147,165,241,.9)}
+.mnav{display:none}
+.mnav summary{list-style:none;cursor:pointer;width:46px;height:46px;display:grid;place-content:center;gap:5px;border-radius:12px}
+.mnav summary::-webkit-details-marker{display:none}
+.mnav summary span{display:block;width:24px;height:2px;background:#f1f3f8;transition:transform .2s,opacity .2s}
+.mnav[open] summary span:nth-child(1){transform:translateY(7px) rotate(45deg)}.mnav[open] summary span:nth-child(2){opacity:0}.mnav[open] summary span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mnav nav{position:fixed;left:0;right:0;top:76px;bottom:0;background:#121316;display:flex;flex-direction:column;gap:4px;padding:20px 24px;overflow:auto}
+.mnav nav a{font-size:22px;padding:12px 0;border-bottom:1px solid #ffffff14}
+.mnav nav .pill{margin-top:18px;border:0;font-size:17px}
+@media(max-width:900px){.menu{display:none}.mnav{display:block}.brand img{width:140px}.top .wrap{min-height:68px}.mnav nav{top:68px}}
+
+.top.hall{position:fixed;left:0;right:0;top:0}
+.top.hall .wrap{max-width:1400px;margin:0 auto;padding:0 20px}
+</style>
+</head>
+<body>
+<div id="load"><div><b>Loading the 3D model…</b><span id="loadMsg">Fetching the 3D engine.</span></div></div>
+<canvas id="c" aria-label="3D model of a data center site showing Tier topology"></canvas>
+<header class="top hall"><div class="wrap"><a class="brand" href="https://noel-thomas.com/"><img src="/assets/noel-thomas-logo.png" alt="Noel Thomas" width="162" height="40"></a>
+<nav class="menu"><a href="https://noel-thomas.com/">Home</a><a href="https://noel-thomas.com/about/">About</a><a href="https://noel-thomas.com/projects/">Projects</a><a href="https://noel-thomas.com/certifications/">Certifications</a><a href="https://noel-thomas.com/blog/">Articles</a><a href="/" aria-current="page">Tools</a><a class="pill" href="https://noel-thomas.com/contact/">Contact</a></nav>
+<details class="mnav"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav><a href="https://noel-thomas.com/">Home</a><a href="https://noel-thomas.com/about/">About</a><a href="https://noel-thomas.com/projects/">Projects</a><a href="https://noel-thomas.com/certifications/">Certifications</a><a href="https://noel-thomas.com/blog/">Articles</a><a href="/" aria-current="page">Tools</a><a class="pill" href="https://noel-thomas.com/contact/">Contact</a></nav></details></div></header>
+<div id="top">
+ <div><h1>Data center Tiers in 3D</h1><p class="sub">Pick a Tier, then test it. Drag to turn, pinch or scroll to zoom, tap anything to learn what it is.</p><p class="back"><a href="/">← All tools</a> · <a href="https://noel-thomas.com/2026/12/19/data-center-tiers-explained-tier-1-2-3-4/">The guide</a></p></div>
+ <div id="tierTag">Tier III · Concurrently maintainable</div>
+</div>
+<div id="legend"><div><i style="background:#93a5f1"></i>Power path A</div><div><i style="background:#f0b84a"></i>Power path B</div><div><i style="background:#4dc2dd"></i>Chilled water</div><div><i style="background:#c58af9"></i>Network / fibre</div><div><i style="background:#5bc27f"></i>Generator feed</div></div>
+
+<section id="panel" aria-label="Controls">
+ <button id="hide" aria-label="Hide controls">Hide ▾</button>
+ <div><h2>Tier</h2><div class="seg" id="tiers">
+  <button data-t="1" aria-pressed="false">Tier I<small>Basic</small></button>
+  <button data-t="2" aria-pressed="false">Tier II<small>Redundant parts</small></button>
+  <button data-t="3" aria-pressed="true">Tier III<small>Maintainable</small></button>
+  <button data-t="4" aria-pressed="false">Tier IV<small>Fault tolerant</small></button>
+ </div></div>
+ <p id="sum"></p>
+ <ul class="req" id="req"></ul>
+ <div><h2>Test it</h2><div class="row" id="tests">
+  <button class="btn test" data-s="ups" aria-pressed="false">Maintain a UPS</button>
+  <button class="btn test" data-s="path" aria-pressed="false">Maintain a power path</button>
+  <button class="btn test" data-s="chiller" aria-pressed="false">Maintain a chiller</button>
+  <button class="btn test" data-s="fault" aria-pressed="false">Unplanned fault</button>
+  <button class="btn test" data-s="fire" aria-pressed="false">Fire in electrical room A</button>
+  <button class="btn test" data-s="fibre" aria-pressed="false">Fibre cut outside</button>
+ </div></div>
+ <div><h2>Show</h2><div class="row" id="layers">
+  <button class="chip" data-l="elec" aria-pressed="true">Electrical</button>
+  <button class="chip" data-l="mech" aria-pressed="true">Mechanical</button>
+  <button class="chip" data-l="tele" aria-pressed="true">Network</button>
+  <button class="chip" data-l="arch" aria-pressed="true">Building</button>
+ </div></div>
+ <div><h2>Go to</h2><div class="row" id="views">
+  <button class="chip" data-v="overview">Overview</button>
+  <button class="chip" data-v="power">Power</button>
+  <button class="chip" data-v="cooling">Cooling</button>
+  <button class="chip" data-v="network">Network</button>
+  <button class="chip" data-v="hall">Data hall</button>
+ </div></div>
+ <p id="note">Simplified teaching model. It shows typical topology for each Tier, not a certified design. Uptime Institute Tiers (I–IV) and ANSI/TIA-942 Ratings (1–4) are separate systems; confirm real projects against the current standards.</p>
+</section>
+<button id="show">Show controls ▴</button>
+<div id="result" role="status" aria-live="polite"></div>
+<aside id="info" role="dialog" aria-live="polite"><button id="infoX" aria-label="Close">✕</button><h3 id="infoT"></h3><p id="infoP"></p></aside>
+
+<script type="importmap">{"imports":{"three":"/assets/three/three.module.js","three/addons/":"/assets/three/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = s => document.querySelector(s);
+$('#loadMsg').textContent = 'Building the site…';
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0f13);
+scene.fog = new THREE.Fog(0x0d0f13, 60, 120);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 6; controls.maxDistance = 90;
+scene.add(new THREE.HemisphereLight(0xc8d4ff, 0x1a1c22, 1.15));
+const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(-10, 30, 18); scene.add(sun);
+
+// ---------- helpers ----------
+const C = { a: 0x93a5f1, b: 0xf0b84a, cw: 0x4dc2dd, net: 0xc58af9, gen: 0x5bc27f, bad: 0xf2707a, ok: 0x5bc27f };
+const std = o => new THREE.MeshStandardMaterial({ roughness: .65, metalness: .25, ...o });
+const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+function label(text, color = '#ffffff', scale = 1) {
+  const t = tex(512, 128, (g, w, h) => { g.fillStyle = 'rgba(12,14,18,.82)'; g.beginPath(); g.roundRect(4, 14, w - 8, h - 28, 40); g.fill(); g.strokeStyle = color; g.lineWidth = 4; g.stroke(); g.fillStyle = color; let fs = 46; g.font = `600 ${fs}px "Public Sans", sans-serif`; while (g.measureText(text).width > w - 56 && fs > 20) { fs -= 2; g.font = `600 ${fs}px "Public Sans", sans-serif`; } g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2); });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false }));
+  s.scale.set(5.6 * scale, 1.4 * scale, 1); s.renderOrder = 20; return s;
+}
+let root, layers, clickable, flows, tagged;
+function add(layer, obj) { layers[layer].add(obj); return obj; }
+function tag(obj, ...tags) { for (const t of tags) (tagged[t] ||= []).push(obj); obj.userData.tags = tags; return obj; }
+function info(obj, title, text) { obj.userData.info = [title, text]; clickable.push(obj); return obj; }
+function box(layer, w, h, d, x, y, z, color, opts = {}) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), std({ color, ...opts }));
+  m.position.set(x, y + h / 2, z); m.userData.base = color; add(layer, m);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .12 }));
+  m.add(e); return m;
+}
+function lbl(layer, text, x, y, z, color, s = .8) { const l = label(text, color, s); l.position.set(x, y, z); add(layer, l); return l; }
+// polyline pipe with flowing dots
+function pipe(layer, pts, color, r = .09, speed = 1, tags = []) {
+  const v = pts.map(p => new THREE.Vector3(...p));
+  const g = new THREE.Group(); add(layer, g);
+  const mat = std({ color, emissive: color, emissiveIntensity: .45, roughness: .4 });
+  let len = 0; const segs = [];
+  for (let i = 0; i < v.length - 1; i++) {
+    const a = v[i], b = v[i + 1], d = b.clone().sub(a), l = d.length(); if (l < 1e-4) continue;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 10), mat);
+    m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    g.add(m); segs.push({ a, b, l, s: len }); len += l;
+  }
+  const n = Math.max(2, Math.round(len / 1.4));
+  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(r * 1.9, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), n);
+  dots.material.color.set(color).lerp(new THREE.Color(0xffffff), .55);
+  g.add(dots);
+  const f = { g, segs, len, n, dots, speed, mat, color, on: true }; flows.push(f); g.userData.flow = f;
+  tag(g, ...tags); return g;
+}
+const tmpM = new THREE.Matrix4(), tmpV = new THREE.Vector3();
+function animateFlows(t) {
+  for (const f of flows) {
+    f.dots.visible = f.on;
+    if (!f.on) continue;
+    for (let i = 0; i < f.n; i++) {
+      let d = ((t * f.speed * 1.6 + i * f.len / f.n) % f.len + f.len) % f.len;
+      const s = f.segs.find(s => d >= s.s && d <= s.s + s.l) || f.segs[f.segs.length - 1];
+      tmpV.copy(s.a).lerp(s.b, Math.min(1, (d - s.s) / s.l)); tmpM.makeTranslation(tmpV.x, tmpV.y, tmpV.z); f.dots.setMatrixAt(i, tmpM);
+    }
+    f.dots.instanceMatrix.needsUpdate = true;
+  }
+}
+
+// ---------- Tier content ----------
+const TIERS = {
+ 1: { name: 'Tier I', sub: 'Basic capacity', sum: 'One of everything that is needed (<b>N</b>) and <b>one path</b>. Simple and cheapest, but any maintenance or failure takes the IT down.',
+   req: [['Electrical', 'Single utility feed, N generator, N UPS, one distribution path to single-corded racks.'], ['Mechanical', 'N chillers and N cooling units on one piping loop. No spare unit.'], ['Network', 'One access provider, one entrance pathway and entrance room, one MDA. Single backbone route.'], ['Building', 'Dedicated IT space. No compartmentalisation between systems.'], ['Maintenance', 'Planned shutdowns needed for most maintenance.']] },
+ 2: { name: 'Tier II', sub: 'Redundant capacity components', sum: 'Spare components (<b>N+1</b>) for generators, UPS and cooling, but still <b>one distribution path</b>. A failed module can be swapped, a failed path cannot.',
+   req: [['Electrical', 'N+1 generators and UPS modules, but one switchboard, one PDU path and single-corded racks.'], ['Mechanical', 'N+1 chillers and N+1 cooling units, still on a single piping loop.'], ['Network', 'One access provider and one entrance room, with two entrance pathways into it. Network gear with redundant power supplies.'], ['Building', 'As Tier I, with more room for spare plant.'], ['Maintenance', 'Components can be serviced live; the path (switchboard, pipes, PDUs) still needs a shutdown.']] },
+ 3: { name: 'Tier III', sub: 'Concurrently maintainable', sum: 'N+1 components <b>and a second distribution path</b>, so every component and path can be taken out for planned work without shutting down IT. Not designed to ride through every unplanned fault.',
+   req: [['Electrical', 'N+1 generators, A and B distribution paths, dual-corded IT on rack PDUs A and B. Any breaker, UPS or PDU can be isolated.'], ['Mechanical', 'N+1 chillers and cooling units with valved, dual-path piping so any pipe section or unit can be isolated.'], ['Network', 'Two access providers, diverse entrance pathways, primary and secondary entrance rooms, redundant backbone routes and core switches.'], ['Building', 'Plant rooms laid out so A and B can be worked on separately.'], ['Maintenance', 'All planned work without IT downtime.']] },
+ 4: { name: 'Tier IV', sub: 'Fault tolerant', sum: 'Two <b>independent, physically separated</b> systems (2N or 2(N+1)), both active. Any single failure is detected and isolated automatically, and cooling continues while power transfers.',
+   req: [['Electrical', 'Two complete A and B systems, each with its own generators, UPS and switchboards in separate fire-rated rooms. Both paths carry load.'], ['Mechanical', 'Independent A and B cooling, dual-powered cooling units and continuous cooling (for example thermal storage) during power changeover.'], ['Network', 'As Tier III, plus distributed core (main and secondary distribution areas) so no single room carries all connectivity.'], ['Building', 'Compartmentalisation: A and B plant in separate fire compartments and pathways.'], ['Maintenance', 'Planned work and any single unplanned fault without IT impact.']] }
+};
+// outcome[scenario][tier] = [state, title, text]
+const OUT = {
+ ups: { 1: ['bad', 'IT goes down', 'With only N UPS capacity, taking a module out leaves too little capacity, so the load must be shut down or put on unprotected power.'],
+   2: ['ok', 'IT stays up', 'The spare (+1) UPS module carries the load while one module is serviced.'], 3: ['ok', 'IT stays up', 'Spare capacity and the second path let any UPS be isolated.'], 4: ['ok', 'IT stays up', 'The other complete system carries the full load.'] },
+ path: { 1: ['bad', 'IT goes down', 'There is only one path. Working on the switchboard or PDU means switching it off.'],
+   2: ['bad', 'IT goes down', 'Spare modules do not help: the single switchboard, cables and PDUs still have to be de-energised.'],
+   3: ['ok', 'IT stays up', 'Path A is isolated. Dual-corded servers keep running on path B. This is what concurrently maintainable means.'],
+   4: ['ok', 'IT stays up', 'Path A is isolated. Path B was already active and carries the full load.'] },
+ chiller: { 1: ['bad', 'Cooling lost', 'With N chillers, servicing one leaves too little cooling. The IT has to be shut down or temperatures rise.'],
+   2: ['ok', 'Cooling OK', 'The redundant chiller takes over.'], 3: ['ok', 'Cooling OK', 'The spare chiller takes over and valves isolate the unit.'], 4: ['ok', 'Cooling OK', 'The other cooling system carries the load.'] },
+ fault: { 1: ['bad', 'IT goes down', 'A single failure anywhere in the chain is an outage.'],
+   2: ['bad', 'IT goes down', 'If the failure is on the single path (a breaker, cable or PDU), there is no other route.'],
+   3: ['risk', 'Depends where it hits', 'Tier III is not required to be fault tolerant. Many faults are survived thanks to path B, but some, especially during maintenance, can still cause an outage.'],
+   4: ['ok', 'IT stays up', 'The fault is detected and isolated automatically; path B keeps the IT running with no human action.'] },
+ fire: { 1: ['bad', 'IT goes down', 'All electrical plant is in one room.'],
+   2: ['bad', 'IT goes down', 'All electrical plant is in one room.'],
+   3: ['risk', 'High risk', 'A and B equipment often share plant rooms or routes in Tier III. A fire in one room may take out both paths.'],
+   4: ['ok', 'IT stays up', 'A and B are in separate fire compartments, so a fire in room A leaves system B untouched.'] },
+ fibre: { 1: ['bad', 'Connectivity lost', 'One carrier on one route: a single cable cut isolates the site.'],
+   2: ['risk', 'Probably lost', 'Two entrance pathways protect the building entry, but one carrier on one outside route can still be cut.'],
+   3: ['ok', 'Still connected', 'The second carrier enters through a separate, diverse route and the secondary entrance room.'],
+   4: ['ok', 'Still connected', 'Diverse carriers and entrance rooms, with core switching split across two distribution areas.'] }
+};
+
+// ---------- build the site for a Tier ----------
+const HALL = { x0: 1, x1: 15, z0: -7, z1: 7 };
+let racks = [], tier = 3, scenario = null;
+function build(t) {
+  if (root) scene.remove(root);
+  root = new THREE.Group(); scene.add(root);
+  layers = { site: new THREE.Group(), arch: new THREE.Group(), elec: new THREE.Group(), mech: new THREE.Group(), tele: new THREE.Group(), it: new THREE.Group() };
+  for (const k in layers) root.add(layers[k]);
+  clickable = []; flows = []; tagged = {}; racks = [];
+  const T3 = t >= 3, T4 = t === 4;
+
+  // ground
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(64, 44), std({ color: 0x16181d, roughness: 1 }));
+  g.rotation.x = -Math.PI / 2; g.position.set(-1, 0, 0); layers.site.add(g);
+  const grid = new THREE.GridHelper(64, 32, 0x2a2e38, 0x1f222a); grid.position.set(-1, .01, 0); layers.site.add(grid);
+
+  // building shell (architectural)
+  const shellMat = new THREE.MeshStandardMaterial({ color: 0x3a3f4b, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide });
+  const shell = new THREE.Mesh(new THREE.BoxGeometry(25, 4, 17), shellMat); shell.position.set(2.5, 2, 0); add('arch', shell);
+  const se = new THREE.LineSegments(new THREE.EdgesGeometry(shell.geometry), new THREE.LineBasicMaterial({ color: 0x93a5f1, transparent: true, opacity: .35 })); shell.add(se);
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(25, .12, 17), std({ color: 0x23262e })); slab.position.set(2.5, .06, 0); add('arch', slab);
+  info(slab, 'Building and IT space', 'The data hall, plant rooms and support spaces. At higher Tiers the architecture matters as much as the equipment: separate rooms, fire-rated walls and separate routes keep one event from reaching both systems.');
+  // hall floor zone
+  const hf = new THREE.Mesh(new THREE.PlaneGeometry(HALL.x1 - HALL.x0, HALL.z1 - HALL.z0), std({ color: 0x272b35, roughness: .9 }));
+  hf.rotation.x = -Math.PI / 2; hf.position.set((HALL.x0 + HALL.x1) / 2, .13, 0); add('arch', hf);
+  lbl('arch', 'DATA HALL', 8, 4.6, -6.2, '#9da3b1', .8);
+  // electrical rooms
+  const roomA = box('arch', 9, .14, T3 ? 6.6 : 14, -5, .12, T3 ? -4.3 : 0, 0x1f2430);
+  info(roomA, T3 ? 'Electrical room A' : 'Electrical room', T3 ? 'Switchboard, UPS and batteries for path A.' : 'All switchgear, UPS and batteries sit in one room on one path.');
+  tag(roomA, 'roomA');
+  lbl('arch', T3 ? 'ELECTRICAL ROOM A' : 'ELECTRICAL ROOM', -5, 4.6, T3 ? -6.8 : -6.2, '#9da3b1', .75);
+  if (T3) {
+    const roomB = box('arch', 9, .14, 6.6, -5, .12, 4.3, 0x1f2430); info(roomB, 'Electrical room B', 'Switchboard, UPS and batteries for path B.');
+    lbl('arch', 'ELECTRICAL ROOM B', -5, 4.6, 6.8, '#9da3b1', .75);
+  }
+  // partition walls
+  const wallMat = std({ color: 0x4a505e, transparent: true, opacity: .55 });
+  const wall = (w, d, x, z, fire) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 4, d), fire ? std({ color: 0xc0392b, transparent: true, opacity: .55, emissive: 0x5a1010, emissiveIntensity: .6 }) : wallMat); m.position.set(x, 2, z); add('arch', m); return m; };
+  wall(.15, 17, -.5, 0);
+  if (T3) { const fw = wall(9, .2, -5, 0, T4); if (T4) { info(fw, 'Fire-rated compartment wall', 'Tier IV compartmentalisation: system A and system B sit in separate fire compartments, so a fire, flood or explosion in one cannot take out both.'); lbl('arch', 'FIRE-RATED WALL', -5, 4.3, 0, '#f2707a', .7); } }
+
+  // ---------- electrical ----------
+  // utility
+  const util = box('elec', 1.6, 3, 1.6, -20, 0, -6, 0x5c6170); info(util, 'Utility substation', 'The incoming grid supply. Tiers do not count the utility as a reliable source; on-site generators are what the design relies on. A second utility feed is a design choice, not a Tier requirement.');
+  lbl('elec', 'UTILITY', -20, 4, -6, '#ffffff', .7);
+  // generators
+  const genN = { 1: 1, 2: 2, 3: 3, 4: 4 }[t];
+  for (let i = 0; i < genN; i++) {
+    const sideB = T4 && i >= 2, z = T4 ? (sideB ? 2 + (i - 2) * 2.6 : -7 + i * 2.6) : -6 + i * 2.6 + (t === 3 ? 0 : 1);
+    const gm = box('elec', 2.6, 1.6, 1.5, -15.5, 0, z, sideB ? 0x6b5a2f : 0x2f5a44);
+    const spare = (t === 2 && i === 1) || (t === 3 && i === 2) || (T4 && (i === 1 || i === 3));
+    info(gm, `Generator ${i + 1}${spare ? ' (redundant)' : ''}`, { 1: 'Tier I: one generator sized for the load (N). If it is down for service the site has no backup.', 2: 'Tier II: N+1 generators. One can be serviced while the rest still cover the full load.', 3: 'Tier III: N+1 generators that can run without a time limit, feeding both distribution paths.', 4: 'Tier IV: each system has its own generators (2(N+1) here), in separate yards or compartments.' }[t]);
+    tag(gm, 'gen', sideB ? 'sysB' : 'sysA');
+    if (spare) lbl('elec', '+1', -15.5, 2.3, z, '#5bc27f', .5);
+    pipe('elec', [[-14.2, .9, z], [-12.5, .9, z], [-12.5, .9, sideB ? 3.5 : -3.5], [-9.5, .9, sideB ? 3.5 : -3.5]], C.gen, .06, .8, [sideB ? 'pathB' : 'pathA']);
+  }
+  if (t === 3) pipe('elec', [[-12.5, .9, -3.5], [-12.5, .9, 3.5], [-9.5, .9, 3.5]], C.gen, .06, .8, ['pathB']);
+  lbl('elec', T4 ? 'GENERATORS A + B' : 'GENERATORS', -15.5, 3.2, T4 ? -.5 : -1, '#5bc27f', .75);
+  const zA = T3 ? -3.5 : -1.5, zB = 3.5;
+  // switchboards + UPS per system
+  function system(sys, z, upsN, spareIdx) {
+    const col = sys === 'A' ? C.a : C.b, colS = sys === 'A' ? '#93a5f1' : '#f0b84a';
+    const sw = box('elec', 1.2, 2.2, 3, -8.5, .14, z, 0x343a48); tag(sw, 'swb' + sys, 'sys' + sys, 'path' + sys);
+    info(sw, `Switchboard and ATS${T3 ? ' ' + sys : ''}`, 'Transformer, main switchboard and automatic transfer switch: chooses between utility and generator power and feeds the UPS.');
+    for (let i = 0; i < upsN; i++) {
+      const u = box('elec', .9, 2, 1, -6 + i * 1.15, .14, z - .6, 0x2b3346, { emissive: col, emissiveIntensity: .08 });
+      tag(u, 'ups' + sys, 'sys' + sys, 'path' + sys, i === 0 ? 'ups' + sys + '0' : 'upsx');
+      info(u, `UPS module ${sys}${i + 1}${i === spareIdx ? ' (redundant)' : ''}`, { 1: 'Tier I: UPS capacity equals the load (N). No spare module.', 2: 'Tier II: N+1 UPS modules, so one module can fail or be serviced.', 3: 'Tier III: N+1 UPS capacity, with an independent second path to the racks.', 4: 'Tier IV: each system has its own N+1 UPS, so there are two complete UPS systems (2(N+1)).' }[t]);
+      if (i === spareIdx) lbl('elec', '+1', -6 + i * 1.15, 2.8, z - .6, '#5bc27f', .5);
+    }
+    const bat = box('elec', upsN * 1.15, 1.2, .7, -6 + (upsN - 1) * 1.15 / 2, .14, z + .7, 0x22262e); tag(bat, 'sys' + sys, 'path' + sys);
+    info(bat, 'Battery strings', 'Batteries carry the load for the seconds or minutes between a utility failure and the generators taking over.');
+    lbl('elec', T3 ? `UPS ${sys}` : 'UPS', -6 + (upsN - 1) * 1.15 / 2, 3.3, z, colS, .6);
+    // path to hall PDU
+    const pz = sys === 'A' ? -5.6 : 5.6;
+    pipe('elec', [[-9.5, .9, z < 0 ? -3.5 : 3.5], [-9.5, 1.2, z], [-8.5, 1.2, z]], col, .07, 1, ['path' + sys]);
+    pipe('elec', [[-8, 1.6, z], [-6, 2.4, z], [-6 + upsN * 1.15, 2.4, z], [0, 2.4, z], [0, 2.4, pz], [2.2, 2.4, pz], [2.2, 1, pz]], col, .08, 1.2, ['path' + sys]);
+    const pdu = box('elec', .9, 1.9, .7, 2.2, .14, pz, 0x2b3346, { emissive: col, emissiveIntensity: .15 }); tag(pdu, 'pdu' + sys, 'sys' + sys, 'path' + sys);
+    info(pdu, `PDU ${T3 ? sys : ''}`.trim(), 'Power distribution unit in the hall, feeding busway or cables to each rack PDU.');
+    lbl('elec', T3 ? `PDU ${sys}` : 'PDU', 2.2, 2.9, pz, colS, .55);
+    // busways over rows
+    for (const rz of [-1.8, 1.8]) pipe('elec', [[2.2, 2.6, pz], [2.2, 2.8, pz], [3.4, 2.8, pz], [3.4, 2.8, rz + (sys === 'A' ? -.35 : .35)], [11.6, 2.8, rz + (sys === 'A' ? -.35 : .35)]], col, .06, 1.2, ['path' + sys]);
+  }
+  const upsN = { 1: 2, 2: 3, 3: 3, 4: 3 }[t];
+  system('A', zA, upsN, t >= 2 ? upsN - 1 : -1);
+  if (T3) system('B', zB, T4 ? 3 : 2, T4 ? 2 : -1);
+  pipe('elec', [[-18.4, 1, -6], [-12.5, 1, -6], [-12.5, 1, -4.6], [-9.5, 1, -4.6], [-9.5, 1, -3.5]], 0x8a90a0, .06, .6, ['util']);
+  if (T3) pipe('elec', [[-12.5, 1, -6], [-12.5, 1, 4.6], [-9.5, 1, 4.6], [-9.5, 1, 3.5]], 0x8a90a0, .06, .6, ['util']);
+
+  // ---------- IT racks ----------
+  for (const rz of [-1.8, 1.8]) for (let i = 0; i < 7; i++) {
+    const x = 4 + i * .9;
+    const r = box('it', .6, 2.1, 1.1, x, .14, rz, 0x1c1f26, { emissive: 0x5bc27f, emissiveIntensity: .0 });
+    const led = new THREE.Mesh(new THREE.PlaneGeometry(.45, 1.7), new THREE.MeshBasicMaterial({ color: 0x5bc27f, transparent: true, opacity: .55 }));
+    led.position.set(0, 0, rz < 0 ? .56 : -.56); if (rz > 0) led.rotation.y = Math.PI; r.add(led); r.userData.led = led;
+    info(r, 'IT cabinet', T3 ? 'Dual-corded IT: each server has two power supplies, one on rack PDU A and one on rack PDU B, so it keeps running when either path is down.' : 'Single path: every server depends on the one PDU and busway above it.');
+    racks.push(r);
+    // drops
+    pipe('it', [[x, 2.8, rz - .35], [x, 2.25, rz - .35]], C.a, .025, .9, ['pathA']);
+    if (T3) pipe('it', [[x, 2.8, rz + .35], [x, 2.25, rz + .35]], C.b, .025, .9, ['pathB']);
+  }
+  lbl('it', T3 ? 'DUAL-CORDED RACKS (A + B)' : 'SINGLE-CORDED RACKS', 6.7, 4.1, 0, '#ffffff', .75);
+
+  // ---------- mechanical ----------
+  const chN = { 1: 2, 2: 3, 3: 3, 4: 4 }[t];
+  for (let i = 0; i < chN; i++) {
+    const sideB = T4 && i >= 2, x = 2 + i * 3.4;
+    const ch = box('mech', 2.8, 1.7, 2, x, 0, -11.5, sideB ? 0x5a4a2a : 0x23485a);
+    const spare = (t >= 2 && t < 4 && i === chN - 1) || (T4 && (i === 1 || i === 3));
+    tag(ch, i === 0 ? 'ch0' : 'chx', sideB ? 'sysB' : 'sysA');
+    info(ch, `Chiller ${i + 1}${spare ? ' (redundant)' : ''}`, { 1: 'Tier I: N chillers. Servicing one reduces cooling below what the IT needs.', 2: 'Tier II: N+1 chillers on a common pipe loop.', 3: 'Tier III: N+1 chillers with isolation valves, so any chiller or pipe section can be taken out.', 4: 'Tier IV: two independent cooling systems, powered from both electrical systems.' }[t]);
+    if (spare) lbl('mech', '+1', x, 2.5, -11.5, '#5bc27f', .5);
+    pipe('mech', [[x, 1.2, -10.5], [x, 1.2, -9.4]], C.cw, .08, .7, [sideB ? 'cwB' : 'cwA']);
+  }
+  lbl('mech', T4 ? 'CHILLERS A + B' : 'CHILLERS', 2 + (chN - 1) * 1.7, 3.3, -11.5, '#4dc2dd', .7);
+  // header + loop(s)
+  const loopZ = [-8];
+  pipe('mech', [[1.2, 1.2, -9.4], [2 + (chN - 1) * 3.4 + .8, 1.2, -9.4]], C.cw, .1, .7, ['cwA']);
+  pipe('mech', [[13.5, 1.2, -9.4], [13.5, 1.2, -8], [14.4, .5, -8], [14.4, .5, 6.2], [3, .5, 6.2], [3, .5, -6.2], [14.4, .5, -6.2]], C.cw, .09, .8, ['cwA']);
+  if (T3) pipe('mech', [[1.2, 1.2, -9.4], [1.2, .35, -8], [1.6, .35, -6.6], [1.6, .35, 6.6], [14, .35, 6.6]], C.cw, .08, .8, ['cwB']);
+  const crahN = { 1: 4, 2: 5, 3: 5, 4: 6 }[t];
+  for (let i = 0; i < crahN; i++) {
+    const side = i % 2 ? 1 : -1, x = 4.5 + Math.floor(i / 2) * 3;
+    const cr = box('mech', 1.8, 1.9, .9, x, .14, side * 5.6, 0x1d3a46, { emissive: C.cw, emissiveIntensity: .06 });
+    tag(cr, 'crah');
+    info(cr, 'Cooling unit (CRAH)', { 1: 'N cooling units: every unit is needed.', 2: 'N+1 cooling units: one can be serviced or fail.', 3: 'N+1 units fed from a valved pipe network, so any unit or pipe section can be isolated.', 4: 'Dual-powered units on both electrical systems, with continuous cooling during power changeover.' }[t]);
+  }
+  lbl('mech', 'COOLING UNITS', 9, 3.5, 6.4, '#4dc2dd', .65);
+  if (T4) {
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 3.4, 24), std({ color: 0x23485a, emissive: C.cw, emissiveIntensity: .12 })); tank.position.set(16.5, 1.7, -11.5); add('mech', tank);
+    info(tank, 'Thermal storage tank', 'Continuous cooling: stored chilled water keeps the IT cool while generators start and chillers restart after a power change. Tier IV requires continuous cooling.');
+    lbl('mech', 'THERMAL STORAGE', 16.5, 4.3, -11.5, '#4dc2dd', .65);
+    pipe('mech', [[15.3, 1.2, -11.5], [13.5, 1.2, -9.4]], C.cw, .08, .6, ['cwA']);
+  }
+
+  // ---------- telecom ----------
+  const nets = [];
+  function carrier(n, mhX, mhZ, erX, erZ, route) {
+    const mh = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, .25, 20), std({ color: 0x4b3d5c })); mh.position.set(mhX, .13, mhZ); add('tele', mh);
+    info(mh, `Maintenance hole ${n}`, `Where access provider ${n}'s fibre enters the site. Diverse entrances should be well apart (TIA-942 recommends at least 20 m) so one excavation cannot cut both.`);
+    tag(mh, 'mh' + n);
+    lbl('tele', `CARRIER ${n}`, mhX, 1.6, mhZ, '#c58af9', .6);
+    pipe('tele', route, C.net, .06, 1.1, ['fibre' + n]);
+    const er = box('tele', 1.6, 2.1, 1.4, erX, .14, erZ, 0x352a44, { emissive: C.net, emissiveIntensity: .1 }); tag(er, 'er' + n);
+    info(er, n === 1 ? 'Entrance room (primary)' : 'Entrance room (secondary)', n === 1 ? 'Where outside plant fibre is terminated and handed over to the data center cabling. Carrier equipment lives here.' : 'Tier III / Rated-3 and above: a second entrance room, fed by a different carrier over a diverse route and physically separate from the first.');
+    lbl('tele', n === 1 ? 'ER 1' : 'ER 2', erX, 2.9, erZ, '#c58af9', .5);
+  }
+  carrier(1, 12, 13, 13.9, 5.4, [[12, .2, 13], [12, .2, 9.5], [13.9, .2, 9.5], [13.9, .5, 6.1]]);
+  if (t === 2) pipe('tele', [[10.5, .2, 12.5], [10.5, .2, 9.2], [13.5, .2, 9.2], [13.5, .5, 6.1]], C.net, .05, 1.1, ['fibre1']);
+  if (t === 2) { const l = lbl('tele', '2 ENTRANCE PATHWAYS', 11.3, 2.4, 11.2, '#c58af9', .55); }
+  if (T3) carrier(2, 20, -9, 13.9, -5.4, [[20, .2, -9], [20, .2, -5.4], [14.7, .5, -5.4]]);
+  // MDA / SDA
+  const mda = box('tele', 1.2, 2.2, 1, 13.4, .14, 1.2, 0x352a44, { emissive: C.net, emissiveIntensity: .12 }); tag(mda, 'mda');
+  info(mda, 'Main distribution area (MDA)', T3 ? 'Core switching and the main cross-connect. From Tier III / Rated-3, core switches and backbone routes are duplicated.' : 'Core switching and the main cross-connect, in one place.');
+  lbl('tele', 'MDA', 13.4, 3, 1.2, '#c58af9', .5);
+  pipe('tele', [[13.9, 2.3, 4.8], [13.9, 3.1, 4.8], [13.4, 3.1, 1.2], [13.4, 2.3, 1.2]], C.net, .05, 1, ['bb1']);
+  if (T3) pipe('tele', [[13.9, 2.3, -4.8], [13.9, 3.3, -4.8], [12.6, 3.3, -1.2], [12.6, 3.3, 1.2], [13.4, 2.4, 1.2]], C.net, .05, 1, ['bb2']);
+  if (T4) {
+    const sda = box('tele', 1.2, 2.2, 1, 13.4, .14, -1.4, 0x352a44, { emissive: C.net, emissiveIntensity: .12 });
+    info(sda, 'Secondary distribution area', 'Tier IV / Rated-4: core equipment split between a main and a secondary distribution area, so losing one room does not cut every rack off the network.');
+    lbl('tele', 'SDA', 13.4, 3, -1.4, '#c58af9', .5);
+    pipe('tele', [[13.9, 2.3, -4.8], [13.4, 2.4, -1.4]], C.net, .05, 1, ['bb2']);
+  }
+  for (const rz of [-1.8, 1.8]) pipe('tele', [[13.4, 3.3, rz > 0 ? 1.2 : (T4 ? -1.4 : 1.2)], [12.2, 3.3, rz], [3.6, 3.3, rz]], C.net, .04, 1, ['bbH']);
+
+  for (const k of ['elec', 'mech', 'tele', 'arch']) layers[k].visible = $(`[data-l="${k}"]`).getAttribute('aria-pressed') === 'true';
+  setTag(); applyScenario();
+}
+
+// ---------- scenarios ----------
+function setTag() { const T = TIERS[tier]; $('#tierTag').textContent = `${T.name} · ${T.sub}`; $('#sum').innerHTML = T.sum; $('#req').innerHTML = T.req.map(([k, v]) => `<li><span>${k}</span>${v}</li>`).join(''); }
+function mark(objs, state) { for (const o of objs || []) o.traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.material && m.material.emissive) { m.material = m.material.clone(); m.material.emissive.set(state === 'off' ? 0x000000 : C.bad); m.material.emissiveIntensity = state === 'off' ? 0 : .9; if (state === 'off') { m.material.transparent = true; m.material.opacity = .25; } } if (m.userData.flow) m.userData.flow.on = false; }); }
+function flowsOff(t) { for (const g of tagged[t] || []) if (g.userData.flow) { g.userData.flow.on = false; g.userData.flow.mat.emissiveIntensity = .05; g.userData.flow.mat.color.set(0x3a3d46); } }
+function rackState(state) { for (const r of racks) { const c = state === 'bad' ? C.bad : state === 'risk' ? 0xf0b84a : C.ok; r.userData.led.material.color.set(c); r.userData.led.material.opacity = state === 'bad' ? .9 : .55; } }
+function applyScenario() {
+  const res = $('#result');
+  if (!scenario) { res.className = ''; res.innerHTML = ''; rackState('ok'); return; }
+  const [state, title, text] = OUT[scenario][tier];
+  res.className = state; res.innerHTML = `<b>${title}</b>${text}`;
+  const T3 = tier >= 3;
+  if (scenario === 'ups') { mark(tagged.upsA0, 'off'); if (tier === 1) { flowsOff('pathA'); } }
+  if (scenario === 'path') { mark(tagged.swbA, 'off'); flowsOff('pathA'); mark(tagged.pduA, 'off'); }
+  if (scenario === 'chiller') { mark(tagged.ch0, 'off'); if (tier === 1) flowsOff('cwA'); }
+  if (scenario === 'fault') { mark(tagged.pduA, 'fail'); flowsOff('pathA'); }
+  if (scenario === 'fire') { mark(tagged.roomA, 'fail'); for (const t of ['upsA', 'swbA']) mark(tagged[t], 'fail'); flowsOff('pathA'); if (tier === 3) { flowsOff('pathB'); } }
+  if (scenario === 'fibre') { flowsOff('fibre1'); mark(tagged.mh1, 'fail'); }
+  rackState(scenario === 'fibre' ? (state === 'ok' ? 'ok' : state) : state);
+  if (scenario === 'fibre' && state !== 'ok') flowsOff('bb1'), flowsOff('bbH');
+}
+
+// ---------- UI ----------
+document.querySelectorAll('#tiers button').forEach(b => b.onclick = () => { tier = +b.dataset.t; document.querySelectorAll('#tiers button').forEach(x => x.setAttribute('aria-pressed', x === b)); build(tier); });
+document.querySelectorAll('#tests button').forEach(b => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; document.querySelectorAll('#tests button').forEach(x => x.setAttribute('aria-pressed', 'false')); scenario = on ? b.dataset.s : null; b.setAttribute('aria-pressed', on); build(tier); });
+document.querySelectorAll('#layers button').forEach(b => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); layers[b.dataset.l].visible = on; });
+const VIEWS = { overview: [[-14, 27, 30], [-6.5, 0, 1]], power: [[-22, 16, 18], [-8, 0, 0]], cooling: [[8, 14, -26], [8, 0, -6]], network: [[26, 12, 16], [14, 0, 2]], hall: [[8, 9, 13], [8, 1, 0]] };
+let fly = null;
+function goView(k) { const [p, t] = VIEWS[k]; fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...p), t1: new THREE.Vector3(...t), s: performance.now() }; }
+document.querySelectorAll('#views button').forEach(b => b.onclick = () => goView(b.dataset.v));
+$('#hide').onclick = () => { $('#panel').style.display = 'none'; $('#show').style.display = 'block'; };
+$('#show').onclick = () => { $('#panel').style.display = ''; $('#show').style.display = 'none'; };
+$('#infoX').onclick = () => $('#info').style.display = 'none';
+// picking
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects(clickable.filter(o => { let p = o; while (p) { if (!p.visible) return false; p = p.parent; } return true; }), false);
+  if (hits.length) { const [t, p] = hits[0].object.userData.info; $('#infoT').textContent = t; $('#infoP').textContent = p; $('#info').style.display = 'block'; }
+});
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const q = new URLSearchParams(location.search);
+if (q.get('tier')) { tier = Math.min(4, Math.max(1, +q.get('tier') || 3)); document.querySelectorAll('#tiers button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.t === tier)); }
+if (q.get('test') && OUT[q.get('test')]) { scenario = q.get('test'); document.querySelectorAll('#tests button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === scenario)); }
+build(tier);
+const v0 = VIEWS[q.get('view') || 'overview'] || VIEWS.overview; camera.position.set(...v0[0]); controls.target.set(...v0[1]);
+if (innerWidth < 960) { controls.target.set(-1, 0, 9); camera.position.set(-2, 66, 50); }
+if (q.get('shot')) { controls.target.set(-1.5, 0, .5); camera.position.set(-7, 22, 25); for (const id of ['#legend', '#top', '.top']) { const e = document.querySelector(id); if (e) e.style.display = 'none'; } }
+if (q.get('panel') === '0') { $('#panel').style.display = 'none'; }
+$('#load').remove();
+const clock = new THREE.Clock(); let tt = 0;
+window.__tiers = { stepTo: s => { tt = s; } };
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(.05, clock.getDelta()); tt += dt;
+  if (fly) { const k = Math.min(1, (performance.now() - fly.s) / 900), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e); if (k >= 1) fly = null; }
+  controls.update(); animateFlows(tt); renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
