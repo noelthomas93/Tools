@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/icon-512.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Data Hall Walk-Through · Noel Thomas</title>
+<meta name="description" content="An interactive 3D data hall you can orbit, walk through or view in a VR headset. Switch between open aisles, cold aisle containment and hot aisle containment and watch animated airflow change, open containment and cage doors, and toggle cable trays, A/B power and the raised floor. Dark technical scene with blue cold air and orange hot air, like a virtual site tour or digital twin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121316;--card:#1c1e25ee;--line:#ffffff24;--ink:#f1f3f8;--mut:#9da3b1;--acc:#93a5f1;--cold:#5bb8ff;--hot:#ff8550}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Overpass,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:fixed;top:0;left:0;right:0;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none;background:linear-gradient(#121316f0,#12131600)}
+#top h1{margin:0;font-size:clamp(17px,2.6vw,24px);font-weight:800;line-height:1.1}
+#top p{margin:2px 0 0;color:var(--mut);font-size:13px}
+#top a{color:var(--acc);pointer-events:auto}
+#modeTag{pointer-events:none;padding:6px 12px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap;background:#ffffff14;border:1px solid var(--line)}
+#load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);padding:24px}
+#load b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+</style>
+<div id="load"><div><b>Loading the 3D data hall…</b><span id="loadMsg">Fetching the 3D engine.</span></div></div>
+<canvas id="c" aria-label="3D view of a data hall"></canvas>
+<header id="top">
+  <div><h1>3D data hall walk-through</h1><p>Drag to look, pinch or scroll to zoom, tap anything to learn what it is. By <a href="https://noel-thomas.com/">Noel Thomas, RCDD® DCDC®</a> · <a href="https://noel-thomas.com/2026/12/17/data-hall-design-hac-cac-cooling-cabling-power-dcim/">← Back to the guide</a></p></div>
+  <div id="modeTag">Cold aisle containment</div>
+</header>
+
+<style>
+#panel{position:fixed;left:12px;right:12px;bottom:12px;max-width:720px;margin-inline:auto;background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:10px 12px 12px;display:grid;gap:8px;max-height:46vh;overflow:auto}
+#panel h2{margin:0;font-size:12px;color:var(--mut);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.seg{display:flex;background:#00000040;border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{flex:1 1 auto}
+.seg button,.chip,.btn{min-height:40px;border:1px solid transparent;background:transparent;border-radius:10px;padding:6px 12px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#121316}
+.chip{border-color:var(--line);background:#ffffff08}
+.chip[aria-pressed=true]{border-color:var(--acc);background:#93a5f12a;color:#fff}
+.btn{border-color:var(--line);background:#ffffff10}
+.btn.vr{background:var(--acc);color:#121316;font-weight:800}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+#hide{position:absolute;top:6px;right:8px;min-height:32px;padding:2px 10px;border:0;background:none;color:var(--mut);font-size:13px}
+#show{position:fixed;bottom:12px;right:12px;display:none;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:700}
+#note{font-size:12px;color:var(--mut);margin:0}
+@media(min-width:900px){#panel{left:12px;right:auto;top:84px;bottom:auto;width:330px;max-height:calc(100vh - 100px);margin:0}#walkpad{bottom:24px!important;left:auto;right:24px}}
+@media(max-width:600px){#top p{display:none}#top{padding:10px 12px}#modeTag{font-size:12px;padding:5px 10px;white-space:normal;max-width:46%;text-align:center}#info{top:54px}#info p{font-size:13px}.seg button,.chip,.btn{padding:6px 9px;font-size:13.5px}#panel{max-height:42vh}}
+#walkpad{position:fixed;left:14px;bottom:calc(46vh + 26px);display:none;grid-template-columns:repeat(3,52px);gap:6px}
+#walkpad button{height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+#walkpad span{grid-column:1/-1;font-size:12px;color:var(--mut);text-align:center}
+</style>
+<section id="panel" aria-label="Controls">
+  <button id="hide" aria-label="Hide controls">Hide ▾</button>
+  <div><h2>Containment</h2>
+    <div class="seg" id="modes">
+      <button data-m="open" aria-pressed="false">Open</button>
+      <button data-m="cac" aria-pressed="true">Cold aisle (CAC)</button>
+      <button data-m="hac" aria-pressed="false">Hot aisle (HAC)</button>
+    </div></div>
+  <div><h2>Go to</h2>
+    <div class="row" id="views">
+      <button class="btn" data-v="overview">Overview</button>
+      <button class="btn" data-v="cold">Cold aisle</button>
+      <button class="btn" data-v="hot">Hot aisle</button>
+      <button class="btn" data-v="cage">Cage</button>
+      <button class="btn" data-v="crah">CRAH (chilled water)</button>
+      <button class="btn" data-v="crac">CRAC (DX)</button>
+      <button class="btn" data-v="under">Under the floor</button>
+      <button class="btn" id="walkBtn" aria-pressed="false">Walk mode</button>
+    </div></div>
+  <div><h2>Show</h2>
+    <div class="row" id="layers">
+      <button class="chip" data-l="air" aria-pressed="true">Airflow</button>
+      <button class="chip" data-l="trays" aria-pressed="true">Overhead trays</button>
+      <button class="chip" data-l="power" aria-pressed="true">A/B power</button>
+      <button class="chip" data-l="floor" aria-pressed="false">See-through floor</button>
+      <button class="chip" data-l="labels" aria-pressed="true">Labels</button>
+      <button class="chip" id="doorsBtn" aria-pressed="false">Open doors</button>
+      <button class="chip" id="gapsBtn" aria-pressed="false">Remove blanking panels</button>
+    </div></div>
+  <div><h2>Virtual reality</h2>
+    <div class="row">
+      <button class="btn vr" id="vrBtn" disabled>Checking for VR headset…</button>
+      <button class="btn" id="stereoBtn" aria-pressed="false">Phone VR (split screen)</button>
+    </div>
+    <p id="note">Generic example hall for learning. Dimensions are typical, not from any real site.</p>
+  </div>
+</section>
+<button id="show">Controls ▴</button>
+<div id="walkpad" aria-label="Walk controls">
+  <i></i><button data-k="f" aria-label="Walk forward">▲</button><i></i>
+  <button data-k="l" aria-label="Turn left">⟲</button><button data-k="b" aria-label="Walk back">▼</button><button data-k="r" aria-label="Turn right">⟳</button>
+  <span>Hold to move · drag to look</span>
+</div>
+
+<style>
+#info{position:fixed;top:72px;right:12px;width:min(340px,calc(100% - 24px));background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:14px;padding:12px 14px;display:none}
+#info h3{margin:0 0 4px;font-size:17px;font-weight:800}
+#info p{margin:0;color:#d8dbe4;font-size:14px}
+#info button{position:absolute;top:6px;right:6px;min-height:36px;min-width:36px;border:0;background:none;color:var(--mut);font-size:18px}
+</style>
+<aside id="info" role="dialog" aria-live="polite"><button id="infoX" aria-label="Close">✕</button><h3 id="infoT"></h3><p id="infoP"></p></aside>
+
+<script type="importmap">
+{"imports":{"three":"/assets/three/three.module.js","three/addons/":"/assets/three/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { StereoEffect } from 'three/addons/effects/StereoEffect.js';
+
+const $ = s => document.querySelector(s);
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.xr.enabled = true;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0f13);
+scene.fog = new THREE.Fog(0x0d0f13, 30, 70);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 200);
+const dolly = new THREE.Group(); dolly.add(camera); scene.add(dolly);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 1; controls.maxDistance = 45;
+const stereo = new StereoEffect(renderer);
+
+// ---------- palette & helpers ----------
+const COLD = new THREE.Color(0x5bb8ff), HOT = new THREE.Color(0xff8550), ACC = 0x93a5f1;
+const clickable = [];
+const tex = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; };
+const std = (o) => new THREE.MeshStandardMaterial({ roughness: .7, metalness: .2, ...o });
+function info(obj, title, text) { obj.userData.info = [title, text]; clickable.push(obj); return obj; }
+function label(text, color = '#ffffff', scale = 1) {
+  const t = tex(512, 128, (g, w, h) => { g.fillStyle = 'rgba(12,14,18,.78)'; g.beginPath(); g.roundRect(4, 14, w - 8, h - 28, 40); g.fill(); g.strokeStyle = color; g.lineWidth = 4; g.stroke(); g.fillStyle = color; g.font = '800 50px Overpass, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 3); });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
+  s.scale.set(2.4 * scale, .6 * scale, 1); s.renderOrder = 10; return s;
+}
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xc8d4ff, 0x20232b, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(8, 14, 6); scene.add(sun);
+
+// ---------- hall dimensions (metres) ----------
+const HX = 12, HZ0 = -8, HZ1 = 9, CEIL = 3.8, VOID = 0.6;
+const PODS = [{ c: -3, caged: false }, { c: 3.6, caged: true }];
+const RACKS = 10, RW = .6, RD = 1.2, RH = 2.1, X0 = -RACKS * RW / 2;
+
+// floor tiles (600 mm grid)
+const tileTex = tex(64, 64, (g, w) => { g.fillStyle = '#2b2f38'; g.fillRect(0, 0, w, w); g.strokeStyle = '#4a505e'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, w - 3); }, [HX * 2 / .6, (HZ1 - HZ0) / .6]);
+const floorMat = std({ map: tileTex, roughness: .9, transparent: true });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(HX * 2, HZ1 - HZ0), floorMat);
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, (HZ0 + HZ1) / 2); scene.add(floor);
+info(floor, 'Raised floor (600 mm tiles)', 'The hall is planned on the 600 × 600 mm tile grid. Racks are 1 tile wide and 2 tiles deep; a cold aisle is 2 tiles (1.2 m). Under the tiles is a void (here 600 mm) used as an air plenum and, sometimes, for cables. Turn on "See-through floor" to look underneath.');
+const slab = new THREE.Mesh(new THREE.PlaneGeometry(HX * 2, HZ1 - HZ0), std({ color: 0x1a1c21 }));
+slab.rotation.x = -Math.PI / 2; slab.position.set(0, -VOID, (HZ0 + HZ1) / 2); scene.add(slab);
+
+// walls & ceiling, visible from inside only
+const wallMat = std({ color: 0x23262d, side: THREE.BackSide, roughness: 1 });
+const room = new THREE.Mesh(new THREE.BoxGeometry(HX * 2, CEIL + VOID, HZ1 - HZ0), wallMat);
+room.position.set(0, (CEIL - VOID) / 2, (HZ0 + HZ1) / 2); scene.add(room);
+const ceilTex = tex(64, 64, (g, w) => { g.fillStyle = '#1e2026'; g.fillRect(0, 0, w, w); g.strokeStyle = '#2f333c'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, w - 2); }, [HX * 2 / 1.2, (HZ1 - HZ0) / 1.2]);
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HX * 2, HZ1 - HZ0), new THREE.MeshStandardMaterial({ map: ceilTex, roughness: 1 }));
+ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CEIL - .01, (HZ0 + HZ1) / 2); scene.add(ceil);
+for (let x = -9; x <= 9; x += 4.5) for (const z of [-6, -.3, 7.6]) { const l = new THREE.Mesh(new THREE.BoxGeometry(1.2, .03, .15), new THREE.MeshBasicMaterial({ color: 0xe8efff })); l.position.set(x, CEIL - .03, z); scene.add(l); }
+
+// ---------- racks ----------
+const frontTex = tex(128, 448, (g, w, h) => {
+  g.fillStyle = '#16181e'; g.fillRect(0, 0, w, h);
+  for (let y = 10; y < h - 10; y += 22) { const used = Math.random() > .25; g.fillStyle = used ? '#262a33' : '#1b1e25'; g.fillRect(8, y, w - 16, 19);
+    if (used) { g.fillStyle = Math.random() > .5 ? '#4fd1ff' : '#6dff9e'; g.fillRect(14, y + 7, 5, 5); g.fillStyle = '#3a3f4b'; for (let x = 30; x < w - 14; x += 9) g.fillRect(x, y + 6, 5, 7); } }
+  g.fillStyle = '#00000055'; for (let y = 0; y < h; y += 6) for (let x = 0; x < w; x += 6) g.fillRect(x, y, 2, 2);
+});
+const backTex = tex(128, 448, (g, w, h) => {
+  g.fillStyle = '#14161b'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#3d7bff'; g.fillRect(6, 20, 9, h - 40); g.fillStyle = '#ff8a3d'; g.fillRect(w - 15, 20, 9, h - 40);
+  for (let i = 0; i < 14; i++) { g.strokeStyle = ['#3b82f6', '#22c55e', '#e5e7eb', '#facc15'][i % 4]; g.lineWidth = 2; g.beginPath(); g.moveTo(30 + i * 5, 0); g.bezierCurveTo(30 + i * 5, h * .3, 20 + i * 6, h * .6, 30 + i * 5, h); g.stroke(); }
+});
+const sideMat = std({ color: 0x20232a, metalness: .5 });
+const frontMat = std({ map: frontTex, emissive: 0xffffff, emissiveMap: frontTex, emissiveIntensity: .35 });
+const backMat = std({ map: backTex, emissive: 0xffffff, emissiveMap: backTex, emissiveIntensity: .25 });
+const rackGeo = new THREE.BoxGeometry(RW - .02, RH, RD);
+const rackMats = [sideMat, sideMat, sideMat, sideMat, frontMat, backMat]; // +z front, -z back
+const rows = [];
+for (const pod of PODS) for (const s of [-1, 1]) {
+  const row = { pod, s, racks: [] };
+  for (let i = 0; i < RACKS; i++) {
+    const r = new THREE.Mesh(rackGeo, rackMats);
+    r.position.set(X0 + RW / 2 + i * RW, RH / 2, pod.c + s * RD);
+    info(r, pod.caged ? 'Cabinet inside a colocation cage' : 'Server cabinet (600 × 1200 mm, 42U)', 'Servers draw cold air in at the front (blue LEDs) and blow hot air out of the back. At the rear you can see two vertical rack PDUs: blue on the A feed, orange on the B feed, so dual-corded servers survive the loss of either path. Unused U spaces must be closed with blanking panels.');
+    scene.add(r); row.racks.push(r);
+  }
+  rows.push(row);
+}
+function faceRacks(mode) { // fronts face centre aisle in open/CAC, outward in HAC
+  for (const row of rows) { const inward = mode !== 'hac'; const dir = inward ? -row.s : row.s; for (const r of row.racks) r.rotation.y = dir > 0 ? 0 : Math.PI; }
+}
+
+// ---------- perforated tiles ----------
+const perfTex = tex(64, 64, (g, w) => { g.fillStyle = '#2c5778'; g.fillRect(0, 0, w, w); g.fillStyle = '#0f1a24'; for (let y = 6; y < w; y += 8) for (let x = 6; x < w; x += 8) g.fillRect(x - 2, y - 2, 4, 4); g.strokeStyle = '#6fb6e8'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, w - 3); });
+const perfGroup = new THREE.Group(); scene.add(perfGroup);
+const perfMat = std({ map: perfTex, emissive: 0x2a6a9a, emissiveIntensity: .35 });
+function placePerf(mode) {
+  perfGroup.clear();
+  for (const pod of PODS) {
+    const zs = mode === 'hac' ? [pod.c - RD * 1.5 - .3, pod.c + RD * 1.5 + .3] : [pod.c - .3, pod.c + .3];
+    for (const z of zs) for (let i = 0; i < RACKS; i++) {
+      if (mode === 'hac' && i % 2) continue;
+      const t = new THREE.Mesh(new THREE.PlaneGeometry(.58, .58), perfMat); t.rotation.x = -Math.PI / 2; t.position.set(X0 + .3 + i * .6, .004, z);
+      info(t, 'Perforated floor tile', 'Cold air from the under-floor plenum rises through these vented tiles in front of the racks. They belong only where server inlets are; a perforated tile in a hot aisle just wastes cold air.');
+      perfGroup.add(t);
+    }
+  }
+}
+
+// ---------- containment ----------
+const glass = (c) => new THREE.MeshStandardMaterial({ color: c, transparent: true, opacity: .22, roughness: .1, metalness: .1, side: THREE.DoubleSide, depthWrite: false });
+const frameMat = std({ color: 0xd9dde6, metalness: .6, roughness: .4 });
+const contain = [];
+for (const pod of PODS) {
+  const g = new THREE.Group(); scene.add(g);
+  const L = RACKS * RW, W = RD; // aisle between the two rows is 1.2 m
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(L, .03, W), glass(0x9fd3ff)); roof.position.set(0, RH + .02, pod.c); g.add(roof);
+  info(roof, 'Containment roof', 'Panels close the top of the contained aisle so hot and cold air cannot mix over the racks. They must be coordinated with sprinklers and fire detection: many systems use panels that drop away in a fire.');
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(L, .05, .05), frameMat); for (const dz of [-W / 2, W / 2]) { const f = frame.clone(); f.position.set(0, RH + .02, pod.c + dz); g.add(f); }
+  const doors = [];
+  for (const sx of [-1, 1]) for (const dz of [-1, 1]) {
+    const d = new THREE.Mesh(new THREE.BoxGeometry(.03, RH - .05, W / 2 - .02), glass(0xbfe2ff)); d.position.set(sx * (L / 2 + .02), RH / 2, pod.c + dz * W / 4);
+    d.userData.base = d.position.z; d.userData.dz = dz; d.userData.door = 'aisle';
+    info(d, 'Containment door', 'Sliding doors at each end of the aisle keep the containment sealed while letting technicians in. Tap "Open doors" (or tap a door) to slide them open.');
+    g.add(d); doors.push(d);
+  }
+  const chim = new THREE.Group(); g.add(chim); // HAC: chimney to ceiling plenum
+  for (const dz of [-W / 2, W / 2]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(L, CEIL - RH), glass(0xffb08a)); p.position.set(0, (CEIL + RH) / 2, pod.c + dz); chim.add(p); }
+  for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(W, CEIL - RH), glass(0xffb08a)); p.rotation.y = Math.PI / 2; p.position.set(sx * L / 2, (CEIL + RH) / 2, pod.c); chim.add(p); }
+  info(chim.children[0], 'Hot aisle duct to ceiling plenum', 'With hot aisle containment the enclosed exhaust is ducted straight into the ceiling void and back to the cooling units, so the rest of the room stays at the cold supply temperature.');
+  contain.push({ g, roof, doors, chim, pod });
+}
+let doorsOpen = false;
+function setDoors(open) { doorsOpen = open; $('#doorsBtn').setAttribute('aria-pressed', open); cageDoor.userData.target = open ? -Math.PI * .55 : 0; }
+
+// ---------- cooling units (CRAH) ----------
+const crahTex = tex(128, 256, (g, w, h) => { g.fillStyle = '#c9ced8'; g.fillRect(0, 0, w, h); g.fillStyle = '#8c93a1'; for (let y = 30; y < h - 10; y += 8) g.fillRect(10, y, w - 20, 4); g.fillStyle = '#121316'; g.fillRect(10, 8, 60, 16); g.fillStyle = '#4fd1ff'; g.font = 'bold 12px sans-serif'; g.fillText('CRAH', 16, 20); });
+const crahMats = [std({ map: crahTex }), std({ map: crahTex }), std({ color: 0x9aa1ae }), std({ color: 0x9aa1ae }), std({ color: 0xb9bfca }), std({ color: 0xb9bfca })];
+const crahs = [];
+// right wall: CRAC units (own compressor, DX refrigerant)
+const cracTex = tex(128, 256, (g, w, h) => { g.fillStyle = '#d8d2c4'; g.fillRect(0, 0, w, h); g.fillStyle = '#9b937f'; for (let y = 30; y < h - 10; y += 8) g.fillRect(10, y, w - 20, 4); g.fillStyle = '#121316'; g.fillRect(10, 8, 60, 16); g.fillStyle = '#ffb35c'; g.font = 'bold 12px sans-serif'; g.fillText('CRAC', 16, 20); g.fillStyle = '#121316'; g.fillRect(w - 46, 8, 36, 16); g.fillStyle = '#7ee2a8'; g.font = 'bold 10px sans-serif'; g.fillText('DX', w - 38, 20); });
+const cracMats = [std({ map: cracTex }), std({ map: cracTex }), std({ color: 0xa8a191 }), std({ color: 0xa8a191 }), std({ color: 0xc7c0ae }), std({ color: 0xc7c0ae })];
+const pipeGeo = (len) => new THREE.CylinderGeometry(.045, .045, len, 12);
+const chwS = std({ color: 0x3d7bff, metalness: .5 }), chwR = std({ color: 0xe0533a, metalness: .5 }), cu = std({ color: 0xc98a4b, metalness: .8, roughness: .3 });
+const pipes = new THREE.Group(); scene.add(pipes);
+for (const sx of [-1, 1]) for (const z of [-6, -3, .3, 3.6, 7]) {
+  const dx = sx > 0;
+  const u = new THREE.Mesh(new THREE.BoxGeometry(.9, 2, 2.4), dx ? cracMats : crahMats); u.position.set(sx * (HX - .6), 1, z); scene.add(u); crahs.push(u);
+  if (dx) info(u, 'CRAC, computer room air conditioner (DX)', 'This unit has its own refrigeration compressor inside, like a large precision split unit. The copper refrigerant lines run up and out through the wall to an outdoor air-cooled condenser that rejects the heat. Common variants are air-cooled, water-cooled and glycol-cooled DX, some with a free-cooling coil. Good for small and mid-size rooms with no chilled-water plant. Installed N+1.');
+  else info(u, 'CRAH, computer room air handler (chilled water)', 'This unit has no compressor. Warm return air enters the top, passes over a coil fed with chilled water from a central chiller plant (blue supply and red return pipes under the floor) and is pushed down into the raised floor. A valve and variable-speed fans control the cooling. Typical in large facilities. Installed N+1.');
+  if (dx) { // refrigerant pair up the wall to the outdoor condenser
+    for (const dz of [-.25, .25]) { const p = new THREE.Mesh(pipeGeo(CEIL - 2), cu); p.position.set(sx * (HX - .25), 2 + (CEIL - 2) / 2, z + dz); info(p, 'Refrigerant lines (CRAC)', 'Copper suction and liquid lines carry refrigerant between the compressor in the CRAC and the outdoor condenser. Each CRAC is a self-contained cooling system.'); pipes.add(p); }
+  } else { // chilled water supply & return under the floor
+    for (const [m, dz, nm] of [[chwS, -.3, 'supply'], [chwR, .3, 'return']]) { const p = new THREE.Mesh(pipeGeo(.75), m); p.rotation.z = Math.PI / 2; p.position.set(sx * (HX - 1.3), -.35, z + dz); info(p, `Chilled water ${nm} (CRAH)`, 'Chilled water from the central chiller plant flows to each CRAH coil (blue supply, around 7–18 °C depending on design) and returns warmer (red). The CRAH controls its valve to match the heat load.'); pipes.add(p); }
+  }
+}
+const addHeaders = () => { for (const [m, dz, nm] of [[chwS, -.3, 'supply'], [chwR, .3, 'return']]) { const h = new THREE.Mesh(pipeGeo(HZ1 - HZ0 - 1), m); h.rotation.x = Math.PI / 2; h.position.set(-(HX - 1.7), -.35 + (dz > 0 ? .1 : 0), (HZ0 + HZ1) / 2); info(h, `Chilled water ${nm} header`, 'The header pipe runs along the wall under the raised floor and feeds every CRAH. Leak detection cable is normally laid along it.'); under.add(h); } };
+// ---------- cage around pod 2 ----------
+const meshTex = tex(64, 64, (g, w) => { g.clearRect(0, 0, w, w); g.strokeStyle = 'rgba(200,210,225,.85)'; g.lineWidth = 2; for (let i = 0; i <= w; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, w); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } });
+const cage = { x0: -4.4, x1: 4.4, z0: .6, z1: 6.6, h: 3 };
+const cageGroup = new THREE.Group(); scene.add(cageGroup);
+function meshWall(w, h) { const t = meshTex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / .1, h / .1); t.needsUpdate = true; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false, alphaTest: .05, metalness: .6 })); }
+const cw = cage.x1 - cage.x0, cd = cage.z1 - cage.z0, doorW = 1.0, doorX = -3.4;
+const walls = [];
+{ // front wall with door gap
+  const leftW = doorX - doorW / 2 - cage.x0, rightW = cage.x1 - (doorX + doorW / 2);
+  const a = meshWall(leftW, cage.h); a.position.set(cage.x0 + leftW / 2, cage.h / 2, cage.z0); walls.push(a);
+  const b = meshWall(rightW, cage.h); b.position.set(cage.x1 - rightW / 2, cage.h / 2, cage.z0); walls.push(b);
+  const back = meshWall(cw, cage.h); back.position.set(0, cage.h / 2, cage.z1); walls.push(back);
+  for (const x of [cage.x0, cage.x1]) { const s = meshWall(cd, cage.h); s.rotation.y = Math.PI / 2; s.position.set(x, cage.h / 2, (cage.z0 + cage.z1) / 2); walls.push(s); }
+}
+for (const w of walls) { info(w, 'Colocation cage (wire mesh)', 'Modular steel mesh panels separate one customer\'s racks from the shared hall. Mesh lets air, light, smoke detection and sprinkler water pass and keeps the inside visible to CCTV. Here the cage follows the containment pod instead of cutting through it.'); cageGroup.add(w); }
+const postMat = std({ color: 0x8b93a3, metalness: .7 });
+for (const [x, z] of [[cage.x0, cage.z0], [cage.x1, cage.z0], [cage.x0, cage.z1], [cage.x1, cage.z1], [doorX - doorW / 2, cage.z0], [doorX + doorW / 2, cage.z0]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.06, cage.h, .06), postMat); p.position.set(x, cage.h / 2, z); cageGroup.add(p); }
+const cageDoor = new THREE.Group(); cageDoor.position.set(doorX - doorW / 2, 0, cage.z0); cageGroup.add(cageDoor);
+{ const d = meshWall(doorW, 2.2); d.position.set(doorW / 2, 1.1, 0); d.userData.door = 'cage'; info(d, 'Cage door', 'A lockable, self-closing mesh door. Tap it to open or close. Entry is controlled by the card reader beside it and logged in the site access control system.'); cageDoor.add(d);
+  const h = new THREE.Mesh(new THREE.BoxGeometry(.03, .15, .05), frameMat); h.position.set(doorW - .1, 1.05, -.04); cageDoor.add(h); }
+cageDoor.userData.target = 0;
+const reader = new THREE.Mesh(new THREE.BoxGeometry(.08, .13, .03), std({ color: 0x111111, emissive: 0x22c55e, emissiveIntensity: .5 })); reader.position.set(doorX + doorW / 2 + .1, 1.2, cage.z0 - .03); cageGroup.add(reader);
+info(reader, 'Card reader', 'Card, PIN or biometric reader on the cage door, with a request-to-exit device inside. Every entry is logged for audits.');
+const cam = new THREE.Group(); cam.position.set(cage.x0 + .1, 2.9, cage.z0 - .1); cageGroup.add(cam);
+{ const body = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .28, 16), std({ color: 0xf1f3f6 })); body.rotation.z = Math.PI / 2; body.rotation.y = -.6; body.position.set(.12, -.08, -.08); cam.add(body); info(body, 'CCTV camera', 'Covers the cage door and the aisle in front of it, so every access can be checked against the access control log.'); }
+const cageLabel = label('COLOCATION CAGE', '#7ee2a8', .9); cageLabel.position.set(0, 3.35, cage.z0); scene.add(cageLabel);
+
+// ---------- overhead trays ----------
+const trays = new THREE.Group(); scene.add(trays);
+const trayDefs = [
+  { y: 2.55, w: .3, color: 0xf2c94c, name: 'Fiber raceway', txt: 'Yellow fiber raceway on its own tier, so heavy copper bundles never crush the fiber. It drops into the top of each cabinet.' },
+  { y: 2.85, w: .45, color: 0xb7bcc8, name: 'Copper ladder tray', txt: 'Ladder tray carrying copper data cables. Separated vertically from power to avoid interference, with clearance above for access and sprinkler coverage.' },
+];
+for (const row of rows) for (const d of trayDefs) {
+  const z = row.pod.c + row.s * RD;
+  const t = new THREE.Mesh(new THREE.BoxGeometry(RACKS * RW + 3.6, .06, d.w), std({ color: d.color, metalness: .5, emissive: d.color, emissiveIntensity: .08 }));
+  t.position.set(-1.8, d.y, z); info(t, d.name, d.txt); trays.add(t);
+  for (const x of [-6.2, -2.5, 1.2]) { const rod = new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, CEIL - d.y), postMat); rod.position.set(x, (CEIL + d.y) / 2, z - d.w / 2); trays.add(rod); }
+}
+for (const d of trayDefs) { const t = new THREE.Mesh(new THREE.BoxGeometry(d.w, .06, 10.5), std({ color: d.color, metalness: .5 })); t.position.set(-6.6, d.y, .3); info(t, d.name + ' (trunk)', d.txt); trays.add(t); }
+
+// ---------- A/B power ----------
+const power = new THREE.Group(); scene.add(power);
+const busA = std({ color: 0x3d7bff, emissive: 0x3d7bff, emissiveIntensity: .25, metalness: .6 }), busB = std({ color: 0xff8a3d, emissive: 0xff8a3d, emissiveIntensity: .25, metalness: .6 });
+for (const row of rows) {
+  const z = row.pod.c + row.s * RD;
+  for (const [m, dz, nm] of [[busA, -.18, 'A'], [busB, .18, 'B']]) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(RACKS * RW, .12, .1), m); b.position.set(0, 3.2, z + dz);
+    info(b, `Overhead busway, feed ${nm}`, `Feed ${nm} of a 2N power design: utility and generator → switchboard with ATS → UPS ${nm} → busway ${nm} → tap-off box → rack PDU ${nm}. Each path can carry the whole load alone, so one can fail or be maintained without dropping a server.`);
+    power.add(b);
+    for (let i = 0; i < RACKS; i++) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 3.2 - RH), m); w.position.set(X0 + .3 + i * RW + dz * .6, (3.2 + RH) / 2, z + dz); power.add(w); }
+  }
+}
+
+// ---------- under floor ----------
+const under = new THREE.Group(); scene.add(under);
+for (const pod of PODS) {
+  const p = new THREE.Mesh(new THREE.BoxGeometry(8, .08, .35), std({ color: 0xf2c94c })); p.position.set(-1, -VOID + .1, pod.c); info(p, 'Under-floor power tray', 'When power runs under the raised floor it is kept low and under the cold aisle, away from data cables, so it obstructs the supply air as little as possible.'); under.add(p);
+  for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.BoxGeometry(8, .06, .3), std({ color: 0x9aa1ae })); d.position.set(-1, -.18, pod.c + s * (RD * 2 + .3)); info(d, 'Under-floor data tray', 'Data trays sit under the hot aisles, higher in the void than power. Every cable cut-out in the tiles needs a brush grommet, or cold air leaks out where it is not needed.'); under.add(d); }
+}
+for (let x = -HX + .6; x < HX; x += 1.2) for (let z = HZ0 + .6; z < HZ1; z += 1.2) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, VOID), postMat); p.position.set(x, -VOID / 2, z); under.add(p); }
+addHeaders();
+under.visible = false;
+
+// ---------- labels ----------
+const labels = new THREE.Group(); scene.add(labels);
+function setLabels(mode) {
+  labels.clear();
+  for (const pod of PODS) {
+    const centreCold = mode !== 'hac';
+    const a = label(centreCold ? 'COLD AISLE' : 'HOT AISLE', centreCold ? '#5bb8ff' : '#ff8550'); a.position.set(-4.2, 2.5, pod.c); labels.add(a);
+    for (const s of [-1, 1]) { const z = pod.c + s * (RD * 1.5 + .45); if (pod.caged && s > 0) continue; const b = label(centreCold ? 'HOT AISLE' : 'COLD AISLE', centreCold ? '#ff8550' : '#5bb8ff', .8); b.position.set(4.6, 2.3, z); labels.add(b); }
+  }
+  const c = label('CRAH', '#c9ced8', .7); c.position.set(-HX + .6, 2.4, -3); labels.add(c);
+  const d = label('CRAC (DX)', '#ffb35c', .7); d.position.set(HX - .6, 2.4, -3); labels.add(d);
+}
+
+// ---------- airflow particles ----------
+// ---------- missing blanking panels ----------
+const GAPS = [{ row: 0, i: 2, h: 1.25 }, { row: 0, i: 6, h: .6 }, { row: 1, i: 4, h: 1.55 }, { row: 2, i: 3, h: .95 }, { row: 3, i: 7, h: 1.35 }];
+let gapsOn = false;
+const holeTex = tex(128, 48, (g, w, h) => { g.fillStyle = '#050505'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ff8550'; g.lineWidth = 4; g.setLineDash([10, 6]); g.strokeRect(3, 3, w - 6, h - 6); });
+const holeMat = new THREE.MeshBasicMaterial({ map: holeTex });
+const gapMeshes = [];
+for (const g of GAPS) {
+  const rack = rows[g.row].racks[g.i];
+  for (const side of [1, -1]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(RW - .08, .2), holeMat);
+    m.position.set(0, g.h - RH / 2, side * (RD / 2 + .004)); if (side < 0) m.rotation.y = Math.PI; m.visible = false;
+    info(m, 'Missing blanking panel', 'This empty 4U space has no blanking panel. Server fans pull hot exhaust from the back of the rack straight through the hole and into the inlets of the servers next to it (the orange air in the cold side). Fill every empty U with a blanking panel, with no gaps, and refit it after every change.');
+    rack.add(m); gapMeshes.push(m);
+  }
+}
+function setGaps(on) {
+  gapsOn = on; $('#gapsBtn').setAttribute('aria-pressed', on); for (const m of gapMeshes) m.visible = on;
+  for (const p of parts) { p.leak = on && Math.random() < .14 ? Math.floor(Math.random() * GAPS.length) : null; makePath(p); p.d = Math.random() * p.len[p.len.length - 1]; }
+  if (on) showInfo('Blanking panels removed', 'Five racks now have an empty 4U space with no blanking panel (dashed orange outline). Watch the orange hot air leak from the back of each rack through the gap into the cold side and straight into the neighbouring servers. Containment cannot fix this: the rack itself has to be sealed. Tap "Go to: Cold aisle" to see it up close.');
+}
+
+const N = 1600;
+const pGeo = new THREE.BufferGeometry();
+const pPos = new Float32Array(N * 3), pCol = new Float32Array(N * 3);
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+const dot = tex(32, 32, (g) => { const r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, '#fff'); r.addColorStop(.4, 'rgba(255,255,255,.7)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); });
+const points = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: .09, map: dot, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+scene.add(points);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const parts = [];
+let mode = 'cac';
+function makePath(p) {
+  if (p.leak != null && gapsOn) { // hot exhaust leaking back through an empty U into the server inlets
+    const g = GAPS[p.leak], row = rows[g.row], c = row.pod.c, s = row.s, inward = mode !== 'hac';
+    const fz = inward ? c + s * RD * .5 : c + s * RD * 1.5, bz = inward ? c + s * RD * 1.5 : c + s * RD * .5, fd = inward ? -s : s;
+    const x = X0 + RW / 2 + g.i * RW + (Math.random() - .5) * .4, h = g.h + (Math.random() - .5) * .14, nx = x + (Math.random() < .5 ? -1 : 1) * (.45 + Math.random() * .3), nh = h + (Math.random() - .5) * .5;
+    const pts = [V(x, h, bz - fd * .55), V(x, h, bz - fd * .02), V(x, h, fz + fd * .02), V(x + (nx - x) * .4, h, fz + fd * .3), V(nx, nh, fz + fd * .06), V(nx, nh, bz - fd * .02), V(nx, nh + .3, bz - fd * .5)];
+    const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + pts[i].distanceTo(pts[i - 1]));
+    p.pts = pts; p.len = len; p.hotAt = 0; return;
+  }
+  const pod = PODS[p.pod], c = pod.c, s = p.s, xr = p.xr, h = p.h, wx = Math.sign(xr || 1) * (HX - 1.1);
+  const back = c + s * (RD * 1.5), front = c + s * (RD * .5), out = c + s * (RD * 1.5 + .5);
+  let pts, hot;
+  if (mode === 'hac') {
+    const f = c + s * (RD * 1.5), b = c + s * (RD * .5);
+    pts = [V(wx, .6, c + s * 2.6), V(xr, h, f + s * .6), V(xr, h, f + s * .05), V(xr, h, b), V(xr, h + .1, c + s * .15), V(xr * .9, CEIL - .2, c), V(wx, CEIL - .2, c), V(wx, 2.05, c)]; hot = 3;
+  } else if (p.recirc && mode === 'open') {
+    pts = [V(wx, -.3, c), V(xr, -.3, c), V(xr, .3, c + s * .2), V(xr, RH - .2, front - s * .05), V(xr, RH - .2, back), V(xr, RH - .1, out), V(xr, RH + .35, back), V(xr, RH + .25, c + s * .1), V(xr, RH - .25, front - s * .08)]; hot = 4;
+  } else {
+    pts = [V(wx, 1.2, c), V(wx, -.3, c), V(xr, -.3, c), V(xr, .1, c + s * .15), V(xr, h, front - s * .05), V(xr, h, back), V(xr, h, out), V(xr, CEIL - .2, out + s * .3), V(wx, CEIL - .2, c + s * 1.5), V(wx, 2.05, c)]; hot = 5;
+  }
+  const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  p.pts = pts; p.len = len; p.hotAt = len[hot];
+}
+function spawn(p, randomT) {
+  p.pod = Math.random() < .5 ? 0 : 1; p.s = Math.random() < .5 ? -1 : 1; p.xr = X0 + .15 + Math.random() * (RACKS * RW - .3); p.h = .25 + Math.random() * (RH - .5);
+  p.leak = gapsOn && Math.random() < .14 ? Math.floor(Math.random() * GAPS.length) : null;
+  p.recirc = Math.random() < .3; p.speed = 1.6 + Math.random() * .9; makePath(p); p.d = randomT ? Math.random() * p.len[p.len.length - 1] : 0;
+}
+for (let i = 0; i < N; i++) { const p = {}; spawn(p, true); parts.push(p); }
+const tmp = new THREE.Color();
+function stepParticles(dt) {
+  for (let i = 0; i < N; i++) {
+    const p = parts[i]; p.d += p.speed * dt; const L = p.len[p.len.length - 1]; if (p.d >= L) spawn(p, false);
+    let k = 1; while (k < p.len.length - 1 && p.len[k] < p.d) k++;
+    const a = p.pts[k - 1], b = p.pts[k], f = (p.d - p.len[k - 1]) / Math.max(1e-6, p.len[k] - p.len[k - 1]);
+    pPos[i * 3] = a.x + (b.x - a.x) * f; pPos[i * 3 + 1] = a.y + (b.y - a.y) * f; pPos[i * 3 + 2] = a.z + (b.z - a.z) * f;
+    const heat = THREE.MathUtils.clamp((p.d - p.hotAt) / .6 + .5, 0, 1);
+    tmp.copy(COLD).lerp(HOT, (p.recirc && mode === 'open' && p.d > p.hotAt) ? 1 : heat);
+    pCol[i * 3] = tmp.r; pCol[i * 3 + 1] = tmp.g; pCol[i * 3 + 2] = tmp.b;
+  }
+  pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
+}
+
+// ---------- mode ----------
+const MODE_TXT = { open: ['Open aisles, no containment', '#ffd36b'], cac: ['Cold aisle containment', '#5bb8ff'], hac: ['Hot aisle containment', '#ff8550'] };
+function setMode(m) {
+  mode = m; faceRacks(m); placePerf(m); setLabels(m); labels.visible = $('[data-l=labels]').getAttribute('aria-pressed') === 'true';
+  for (const c of contain) {
+    c.g.visible = m !== 'open'; c.chim.visible = m === 'hac';
+    const col = m === 'hac' ? 0xffb08a : 0x9fd3ff; c.roof.material.color.setHex(col); for (const d of c.doors) d.material.color.setHex(col);
+  }
+  for (const p of parts) { makePath(p); p.d = Math.random() * p.len[p.len.length - 1]; }
+  document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  const [t, c] = MODE_TXT[m]; const tag = $('#modeTag'); tag.textContent = t; tag.style.borderColor = c; tag.style.color = c;
+  showInfo(...{ open: ['Open aisles', 'Hot/cold aisle layout without containment. Watch the orange air at the top of the racks: it curls over the rows and gets pulled back into the server fronts. That recirculation causes hot spots and forces colder setpoints.'], cac: ['Cold aisle containment (CAC)', 'The cold aisle has a roof and doors. Cold air rises through the perforated tiles into the enclosure and can only leave through the servers. The rest of the room becomes the hot return path. Often the easiest retrofit for an existing raised-floor room.'], hac: ['Hot aisle containment (HAC)', 'The racks now face outward and their exhaust is trapped in the enclosed hot aisle, then ducted into the ceiling void back to the cooling units. The whole room stays cool. Usually the more efficient choice for new builds.'] }[m]);
+}
+
+// ---------- views ----------
+const VIEWS = {
+  overview: () => [V(13, 11, 14), V(-.5, 0, .5)],
+  cold: () => mode === 'hac' ? [V(-4.6, 1.6, -.3), V(3, 1.1, -.3)] : [V(-2.5, 1.6, -3), V(3, 1.1, -3)],
+  hot: () => mode === 'hac' ? [V(-2.5, 1.6, -3), V(3, 1.1, -3)] : [V(-4.6, 1.6, -.3), V(3, 1.1, -.3)],
+  cage: () => [V(-5.6, 2.1, -1.2), V(-1.5, 1.2, 2.6)],
+  crah: () => [V(-6.5, 1.7, -1.4), V(-11.2, 1.1, -3)],
+  crac: () => [V(6.5, 1.9, -1.4), V(11.2, 1.5, -3)],
+  under: () => [V(-7, .9, -7), V(0, -.4, -2)],
+};
+let fly = null;
+function goView(name) {
+  const [p, t] = VIEWS[name]();
+  if (name === 'under') setLayer('floor', true);
+  if (walk) { camera.position.copy(p); const d = t.clone().sub(p); yaw = Math.atan2(-d.x, -d.z); pitch = 0; return; }
+  fly = { p0: camera.position.clone(), t0: controls.target.clone(), p, t, k: 0, st: performance.now() };
+}
+
+// ---------- walk mode ----------
+let walk = false, yaw = 0, pitch = 0; const keys = {};
+function setWalk(on) {
+  const was = walk; walk = on; controls.enabled = !on; $('#walkBtn').setAttribute('aria-pressed', on); $('#walkpad').style.display = on ? 'grid' : 'none';
+  if (on && !was) { fly = null; const d = controls.target.clone().sub(camera.position); yaw = Math.atan2(-d.x, -d.z); pitch = 0; camera.position.y = 1.65; camera.position.x = THREE.MathUtils.clamp(camera.position.x, -HX + 1.4, HX - 1.4); camera.position.z = THREE.MathUtils.clamp(camera.position.z, HZ0 + .5, HZ1 - .5); }
+  else { const f = new THREE.Vector3(0, 0, -3).applyEuler(camera.rotation); controls.target.copy(camera.position).add(f); }
+}
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }; });
+addEventListener('pointermove', e => { if (!drag || !walk) return; yaw -= (e.clientX - drag.x) * .005; pitch = THREE.MathUtils.clamp(pitch - (e.clientY - drag.y) * .004, -1.2, 1.2); drag.x = e.clientX; drag.y = e.clientY; });
+addEventListener('pointerup', e => { if (drag && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) pick(e); drag = null; });
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+document.querySelectorAll('#walkpad button').forEach(b => {
+  const k = b.dataset.k; const on = e => { e.preventDefault(); keys['pad' + k] = true; }, off = () => { keys['pad' + k] = false; };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+});
+function stepWalk(dt) {
+  const f = (keys.w || keys.arrowup || keys.padf ? 1 : 0) - (keys.s || keys.arrowdown || keys.padb ? 1 : 0);
+  const st = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+  yaw += ((keys.padl || keys.arrowleft || keys.q ? 1 : 0) - (keys.padr || keys.arrowright || keys.e ? 1 : 0)) * dt * 1.4;
+  const sp = 2.2 * dt, dir = V(-Math.sin(yaw), 0, -Math.cos(yaw)), right = V(Math.cos(yaw), 0, -Math.sin(yaw));
+  camera.position.addScaledVector(dir, f * sp).addScaledVector(right, st * sp);
+  camera.position.x = THREE.MathUtils.clamp(camera.position.x, -HX + 1.4, HX - 1.4); camera.position.z = THREE.MathUtils.clamp(camera.position.z, HZ0 + .4, HZ1 - .4);
+  camera.rotation.set(pitch, yaw, 0, 'YXZ');
+}
+
+// ---------- picking ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(e) {
+  if (e.target !== canvas) return;
+  const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(clickable.filter(o => { let v = true; o.traverseAncestors(a => { if (!a.visible) v = false; }); return v && o.visible; }), false)[0];
+  if (!hit) return;
+  const o = hit.object;
+  if (o.userData.door) setDoors(!doorsOpen);
+  showInfo(...o.userData.info);
+}
+function showInfo(t, p) { $('#infoT').textContent = t; $('#infoP').textContent = p; $('#info').style.display = 'block'; }
+$('#infoX').onclick = () => { $('#info').style.display = 'none'; };
+
+// ---------- layers ----------
+const LAYERS = { air: points, trays, power, labels };
+function setLayer(name, on) {
+  $(`[data-l=${name}]`).setAttribute('aria-pressed', on);
+  if (name === 'floor') { floorMat.opacity = on ? .18 : 1; floorMat.depthWrite = !on; under.visible = on; perfGroup.visible = !on; }
+  else LAYERS[name].visible = on;
+}
+document.querySelectorAll('#layers [data-l]').forEach(b => b.onclick = () => setLayer(b.dataset.l, b.getAttribute('aria-pressed') !== 'true'));
+$('#doorsBtn').onclick = () => setDoors(!doorsOpen);
+$('#gapsBtn').onclick = () => setGaps(!gapsOn);
+document.querySelectorAll('#modes button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+document.querySelectorAll('#views [data-v]').forEach(b => b.onclick = () => goView(b.dataset.v));
+$('#walkBtn').onclick = () => setWalk(!walk);
+$('#hide').onclick = () => { $('#panel').style.display = 'none'; $('#show').style.display = 'block'; $('#walkpad').style.bottom = '70px'; };
+$('#show').onclick = () => { $('#panel').style.display = ''; $('#show').style.display = 'none'; $('#walkpad').style.bottom = ''; };
+let useStereo = false;
+$('#stereoBtn').onclick = () => { useStereo = !useStereo; $('#stereoBtn').setAttribute('aria-pressed', useStereo); if (useStereo) { setWalk(true); showInfo('Phone VR (split screen)', 'Turn your phone sideways and place it in a cardboard-style VR viewer. Drag or use the arrows to look and walk. Tap the button again to return to the normal view.'); } $('#top').style.display = useStereo ? 'none' : ''; resize(); };
+
+// ---------- WebXR (headset VR) ----------
+const STATIONS = ['cold', 'hot', 'cage', 'crah', 'crac', 'overview'];
+let station = 0;
+function toStation(i) {
+  station = (i + STATIONS.length) % STATIONS.length;
+  const [p, t] = VIEWS[STATIONS[station]](); const d = t.clone().sub(p);
+  dolly.position.set(p.x, STATIONS[station] === 'overview' ? 4 : 0, p.z); dolly.rotation.set(0, Math.atan2(-d.x, -d.z), 0);
+}
+const vrBtn = $('#vrBtn');
+async function initXR() {
+  let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { ok = false; }
+  if (!ok) { vrBtn.textContent = 'No VR headset detected'; vrBtn.title = 'Open this page in a VR headset browser, such as Meta Quest Browser, to step inside.'; vrBtn.disabled = true; return; }
+  vrBtn.disabled = false; vrBtn.textContent = 'Enter VR';
+  vrBtn.onclick = async () => {
+    try {
+      const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+      renderer.xr.setReferenceSpaceType('local-floor'); await renderer.xr.setSession(session);
+      savedCam = { p: camera.position.clone(), q: camera.quaternion.clone() }; camera.position.set(0, 0, 0); camera.quaternion.identity(); toStation(0);
+      session.addEventListener('end', () => { dolly.position.set(0, 0, 0); dolly.rotation.set(0, 0, 0); camera.position.copy(savedCam.p); camera.quaternion.copy(savedCam.q); });
+    } catch (e) { showInfo('VR could not start', 'Your browser blocked the VR session. Open this page directly in your headset\'s browser (for example Meta Quest Browser) and try again.'); }
+  };
+}
+let savedCam = null;
+for (const i of [0, 1]) {
+  const ctl = renderer.xr.getController(i); dolly.add(ctl);
+  ctl.addEventListener('select', () => toStation(station + 1));
+  ctl.addEventListener('squeeze', () => setMode({ open: 'cac', cac: 'hac', hac: 'open' }[mode]));
+}
+const vrHint = label('Trigger: next spot · Grip: containment', '#93a5f1', 1.6); vrHint.material.depthTest = false; vrHint.visible = false; scene.add(vrHint);
+renderer.xr.addEventListener('sessionstart', () => { vrHint.visible = true; });
+renderer.xr.addEventListener('sessionend', () => { vrHint.visible = false; });
+
+// ---------- loop ----------
+function resize() { const w = innerWidth, h = innerHeight; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false); stereo.setSize(w, h); }
+addEventListener('resize', resize);
+const clock = new THREE.Clock();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05);
+  if (points.visible) stepParticles(reduce ? dt * .3 : dt);
+  for (const c of contain) for (const d of c.doors) { const tz = d.userData.base + (doorsOpen ? d.userData.dz * .55 : 0); d.position.z += (tz - d.position.z) * Math.min(1, dt * 6); }
+  cageDoor.rotation.y += (cageDoor.userData.target - cageDoor.rotation.y) * Math.min(1, dt * 5);
+  if (renderer.xr.isPresenting) {
+    const xc = renderer.xr.getCamera(); const fw = V(0, 0, -2.2).applyQuaternion(xc.quaternion); vrHint.position.copy(xc.getWorldPosition(V(0, 0, 0))).add(fw).add(V(0, -.9, 0));
+    renderer.render(scene, camera); return;
+  }
+  if (walk) stepWalk(dt);
+  else if (fly) { fly.k = reduce ? 1 : Math.min(1, (performance.now() - fly.st) / 1200); const e = fly.k < .5 ? 2 * fly.k * fly.k : 1 - (-2 * fly.k + 2) ** 2 / 2; camera.position.lerpVectors(fly.p0, fly.p, e); controls.target.lerpVectors(fly.t0, fly.t, e); if (fly.k >= 1) fly = null; controls.update(); }
+  else controls.update();
+  if (useStereo) stereo.render(scene, camera); else renderer.render(scene, camera);
+});
+
+camera.position.set(13, 11, 14); controls.target.set(-.5, 0, .5);
+resize(); setMode('cac'); $('#info').style.display = 'none'; initXR();
+$('#load').remove();
+setTimeout(() => showInfo('Welcome to the data hall', 'Two rack pods on a raised floor, cooled by chilled-water CRAH units on the left wall and DX CRAC units on the right wall. The pod on the right sits inside a colocation cage. Switch containment below and watch the blue (cold) and orange (hot) air change. Use "Go to" to jump inside, or Walk mode to explore. Try "Remove blanking panels" to see why every empty U must be sealed.'), 400);
+window.__hall = { setGaps, setMode, goView, setLayer, setDoors, renderer, scene, camera };
+</script>
+<script>setTimeout(()=>{const m=document.getElementById('loadMsg');if(m)m.textContent='Still loading. If this message stays, your browser may not support WebGL or ES modules.'},8000)</script>
+</body>
+</html>
