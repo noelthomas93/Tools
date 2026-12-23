@@ -61,15 +61,20 @@ h2 small{font-weight:400;color:var(--mut);text-transform:none;letter-spacing:0}
 #result b{display:block;font-size:15px;margin-bottom:2px}
 #hide{position:absolute;top:8px;right:10px;min-height:30px;border:0;background:none;color:var(--mut);font-size:13px}
 #show{position:fixed;bottom:12px;right:12px;display:none;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-weight:600}
-#legend{position:fixed;right:12px;top:150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12.5px;display:grid;gap:3px}
-#legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:8px;vertical-align:middle}
+#legend{position:fixed;right:12px;top:150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12.5px;z-index:4;max-width:260px}
+#legend summary{cursor:pointer;font:500 11px/1.6 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+#legend .lg{display:grid;grid-template-columns:auto 44px 44px;gap:4px 8px;align-items:center;margin:6px 0 4px}
+#legend .lg b{font-weight:600;font-size:11.5px;text-align:center}
+#legend .lg i{display:block;height:5px;border-radius:3px}
+#legend i.w{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:8px;vertical-align:middle}
+#legend .hint{color:var(--mut);font-size:11px;margin-top:3px}
 #info{position:fixed;top:150px;left:12px;width:min(340px,calc(100% - 24px));background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:14px;padding:12px 14px;display:none;z-index:5}
 #info h3{margin:0 0 4px;font-size:16px;font-weight:600}
 #info p{margin:0;color:#d8dbe4;font-size:13.5px}
 #info button{position:absolute;top:4px;right:4px;min-height:34px;min-width:34px;border:0;background:none;color:var(--mut);font-size:17px}
 #note{font-size:11.5px;color:var(--mut);margin:0}
 @media(min-width:960px){#panel{left:12px;right:auto;top:160px;bottom:auto;width:360px;max-height:calc(100vh - 176px);margin:0}#info{left:384px}}
-@media(max-width:959px){#legend{display:none}}
+@media(max-width:959px){#legend{top:132px;bottom:auto;right:12px;left:auto;font-size:11.5px;padding:6px 10px}#legend .lg{grid-template-columns:auto 34px 34px}}
 @media(max-width:900px){#top{top:68px}#info{top:130px}}
 @media(max-width:600px){#top p.sub{display:none}#top h1{font-size:18px}.req li{grid-template-columns:84px 1fr}#tierTag{font-size:12px;white-space:normal;max-width:44%;text-align:center}}
 </style>
@@ -107,7 +112,16 @@ h2 small{font-weight:400;color:var(--mut);text-transform:none;letter-spacing:0}
  <div><h1>Data center Tiers in 3D</h1><p class="sub">Pick a Tier, then test it. Drag to turn, pinch or scroll to zoom, tap anything to learn what it is.</p><p class="back"><a href="/">← All tools</a> · <a href="https://noel-thomas.com/2026/12/19/data-center-tiers-explained-tier-1-2-3-4/">The guide</a></p></div>
  <div id="tierTag">Tier III · Concurrently maintainable</div>
 </div>
-<div id="legend"><div><i style="background:#93a5f1"></i>Path A (power, chilled water, fibre)</div><div><i style="background:#f0b84a"></i>Path B (power, chilled water, fibre)</div><div><i style="background:#d5d9e2"></i>Shared plant (Tier III)</div><div><i style="background:#8a90a0"></i>Utility feed</div><div style="color:var(--mut);font-size:11.5px;margin-top:2px">Thick = chilled water · medium = power · thin = fibre</div></div>
+<details id="legend" open><summary>Colour key</summary>
+ <div class="lg"><span></span><b>Path A</b><b>Path B</b>
+ <span>Power</span><i style="background:#5b8cff"></i><i style="background:#f5b942"></i>
+ <span>Chilled water</span><i style="background:#33d1e0"></i><i style="background:#ff7a45"></i>
+ <span>Network fibre</span><i style="background:#b07cff"></i><i style="background:#c8e04a"></i></div>
+ <div><i class="w" style="background:#d5d9e2"></i>Shared plant (Tier III)</div>
+ <div><i class="w" style="background:#ffffff"></i>STS output (single-corded)</div>
+ <div><i class="w" style="background:#8a90a0"></i>Utility feed</div>
+ <div class="hint">Thick = chilled water · medium = power · thin = fibre</div>
+</details>
 
 <section id="panel" aria-label="Controls">
  <button id="hide" aria-label="Hide controls">Hide ▾</button>
@@ -125,10 +139,17 @@ h2 small{font-weight:400;color:var(--mut);text-transform:none;letter-spacing:0}
    <span>Cooling</span><button class="btn test pa" data-s="cwA" aria-pressed="false">Lose path A</button><button class="btn test pb" data-s="cwB" aria-pressed="false">Lose path B</button>
    <span>Network</span><button class="btn test pa" data-s="netA" aria-pressed="false">Lose path A</button><button class="btn test pb" data-s="netB" aria-pressed="false">Lose path B</button>
   </div>
+  <button class="btn test" data-s="ats" aria-pressed="false">ATS A fails</button>
+  <button class="btn test" data-s="sts" aria-pressed="false">STS fails</button>
   <button class="btn test" data-s="ups" aria-pressed="false">Maintain a UPS</button>
   <button class="btn test" data-s="chiller" aria-pressed="false">Maintain a chiller</button>
   <button class="btn test" data-s="fault" aria-pressed="false">Unplanned fault</button>
   <button class="btn test" data-s="fire" aria-pressed="false">Fire in electrical room A</button>
+ </div></div>
+ <div><h2>Highlight <small>· see each path on its own</small></h2><div class="row" id="hl">
+  <button class="chip" data-h="both" aria-pressed="true">Both paths</button>
+  <button class="chip" data-h="A" aria-pressed="false">Path A only</button>
+  <button class="chip" data-h="B" aria-pressed="false">Path B only</button>
  </div></div>
  <div><h2>Show</h2><div class="row" id="layers">
   <button class="chip" data-l="elec" aria-pressed="true">Electrical</button>
@@ -170,6 +191,9 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(-10, 30,
 // ---------- helpers ----------
 const C = { a: 0x93a5f1, b: 0xf0b84a, sh: 0xd5d9e2, cw: 0x4dc2dd, net: 0xc58af9, gen: 0x5bc27f, bad: 0xf2707a, ok: 0x5bc27f };
 const PC = { A: C.a, B: C.b }, PS = { A: '#93a5f1', B: '#f0b84a' };
+const PW = { A: 0x5b8cff, B: 0xf5b942 }, PWs = { A: '#5b8cff', B: '#f5b942' };
+const CW = { A: 0x33d1e0, B: 0xff7a45 }, CWs = { A: '#33d1e0', B: '#ff7a45' };
+const NT = { A: 0xb07cff, B: 0xc8e04a }, NTs = { A: '#b07cff', B: '#c8e04a' };
 const std = o => new THREE.MeshStandardMaterial({ roughness: .65, metalness: .25, ...o });
 const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 function label(text, color = '#ffffff', scale = 1) {
@@ -187,7 +211,8 @@ function box(layer, w, h, d, x, y, z, color, opts = {}) {
   const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .12 }));
   m.add(e); return m;
 }
-function lbl(layer, text, x, y, z, color, s = .8) { const l = label(text, color, s); l.position.set(x, y, z); add(layer, l); return l; }
+const SIDE = {}; for (const P of [PWs, CWs, NTs]) { SIDE[P.A] = 'A'; SIDE[P.B] = 'B'; }
+function lbl(layer, text, x, y, z, color, s = .8) { const l = label(text, color, s); l.position.set(x, y, z); add(layer, l); if (SIDE[color]) tag(l, 'lbl' + SIDE[color]); return l; }
 // polyline pipe with flowing dots
 function pipe(layer, pts, color, r = .09, speed = 1, tags = []) {
   const v = pts.map(p => new THREE.Vector3(...p));
@@ -224,13 +249,13 @@ function animateFlows(t) {
 // ---------- Tier content ----------
 const TIERS = {
  1: { name: 'Tier I', sub: 'Basic capacity', sum: 'One of everything that is needed (<b>N</b>) and <b>one path</b>. Simple and cheapest, but any maintenance or failure takes the IT down.',
-   req: [['Electrical', 'Single utility feed, N generator, N UPS, one distribution path to single-corded racks.'], ['Mechanical', 'N chillers and N cooling units on one piping loop. No spare unit.'], ['Network', 'One access provider, one entrance pathway and entrance room, one MDA. Single backbone route.'], ['Building', 'Dedicated IT space. No compartmentalisation between systems.'], ['Maintenance', 'Planned shutdowns needed for most maintenance.']] },
+   req: [['Electrical', 'Single utility feed, N generator through one ATS, one switchboard, N UPS, one PDU and one RPP per row to single-corded racks.'], ['Mechanical', 'N chillers and N cooling units on one piping loop. No spare unit.'], ['Network', 'One access provider, one entrance pathway and entrance room, one MDA. Single backbone route.'], ['Building', 'Dedicated IT space. No compartmentalisation between systems.'], ['Maintenance', 'Planned shutdowns needed for most maintenance.']] },
  2: { name: 'Tier II', sub: 'Redundant capacity components', sum: 'Spare components (<b>N+1</b>) for generators, UPS and cooling, but still <b>one distribution path</b>. A failed module can be swapped, a failed path cannot.',
-   req: [['Electrical', 'N+1 generators and UPS modules, but one switchboard, one PDU path and single-corded racks.'], ['Mechanical', 'N+1 chillers and N+1 cooling units, still on a single piping loop.'], ['Network', 'One access provider and one entrance room, with two entrance pathways into it. Network gear with redundant power supplies.'], ['Building', 'As Tier I, with more room for spare plant.'], ['Maintenance', 'Components can be serviced live; the path (switchboard, pipes, PDUs) still needs a shutdown.']] },
+   req: [['Electrical', 'N+1 generators and UPS modules, but still one ATS, one switchboard, one PDU and one RPP per row, feeding single-corded racks.'], ['Mechanical', 'N+1 chillers and N+1 cooling units, still on a single piping loop.'], ['Network', 'One access provider and one entrance room, with two entrance pathways into it. Network gear with redundant power supplies.'], ['Building', 'As Tier I, with more room for spare plant.'], ['Maintenance', 'Components can be serviced live; the path (switchboard, pipes, PDUs) still needs a shutdown.']] },
  3: { name: 'Tier III', sub: 'Concurrently maintainable', sum: 'N+1 components <b>and a second distribution path</b>, so every component and path can be taken out for planned work without shutting down IT. Not designed to ride through every unplanned fault.',
-   req: [['Electrical', 'N+1 generators, A and B distribution paths, dual-corded IT on rack PDUs A and B. Any breaker, UPS or PDU can be isolated.'], ['Mechanical', 'N+1 chillers on a shared, valved header, feeding two chilled water paths (A and B) on separate routes. Every cooling unit connects to both.'], ['Network', 'Two access providers, diverse entrance pathways, primary and secondary entrance rooms, redundant backbone routes and core switches.'], ['Building', 'Plant rooms laid out so A and B can be worked on separately.'], ['Maintenance', 'All planned work without IT downtime.']] },
+   req: [['Electrical', 'N+1 generators on a paralleling board split into bus A and bus B. Path A and path B each have their own ATS, switchboard, UPS, PDU and RPPs, reaching dual-corded racks on rack PDUs A and B. Single-corded loads go through an STS. Any component can be isolated.'], ['Mechanical', 'N+1 chillers on a shared, valved header, feeding two chilled water paths (A and B) on separate routes. Every cooling unit connects to both.'], ['Network', 'Two access providers, diverse entrance pathways, primary and secondary entrance rooms, redundant backbone routes and core switches.'], ['Building', 'Plant rooms laid out so A and B can be worked on separately.'], ['Maintenance', 'All planned work without IT downtime.']] },
  4: { name: 'Tier IV', sub: 'Fault tolerant', sum: 'Two <b>independent, physically separated</b> systems (2N or 2(N+1)), both active. Any single failure is detected and isolated automatically, and cooling continues while power transfers.',
-   req: [['Electrical', 'Two complete A and B systems, each with its own generators, UPS and switchboards in separate fire-rated rooms. Both paths carry load.'], ['Mechanical', 'Two independent cooling systems, A and B, each with its own chillers, header and pipework. Dual-powered cooling units and continuous cooling (for example thermal storage) during power changeover.'], ['Network', 'As Tier III, plus distributed core (main and secondary distribution areas) so no single room carries all connectivity.'], ['Building', 'Compartmentalisation: A and B plant in separate fire compartments and pathways.'], ['Maintenance', 'Planned work and any single unplanned fault without IT impact.']] }
+   req: [['Electrical', 'Two complete systems, A and B, each with its own generators, paralleling board, ATS, switchboard, UPS, PDUs and RPPs, in separate fire-rated rooms. Both carry load all the time. Single-corded loads only through a transfer switch close to the load.'], ['Mechanical', 'Two independent cooling systems, A and B, each with its own chillers, header and pipework. Dual-powered cooling units and continuous cooling (for example thermal storage) during power changeover.'], ['Network', 'As Tier III, plus distributed core (main and secondary distribution areas) so no single room carries all connectivity.'], ['Building', 'Compartmentalisation: A and B plant in separate fire compartments and pathways.'], ['Maintenance', 'Planned work and any single unplanned fault without IT impact.']] }
 };
 // outcome[scenario][tier] = [state, title, text]
 const NA12 = ['na', 'There is no path B', 'Tier I and Tier II have a single distribution path. Everything runs on path A, so there is no path B to lose. Try Tier III or IV.'];
@@ -272,6 +297,13 @@ const OUT = {
    2: ['bad', 'IT goes down', 'All electrical plant is in one room.'],
    3: ['risk', 'High risk', 'A and B equipment often share plant rooms or routes in Tier III. A fire in one room may take out both paths.'],
    4: ['ok', 'IT stays up', 'A and B are in separate fire compartments, so a fire in room A leaves system B untouched.'] },
+ ats: { 1: ['risk', 'At risk until it is fixed', 'The single ATS is the only route for generator power. The IT keeps running on the grid, but if the utility fails while the ATS is out, the load only lasts as long as the UPS batteries.'],
+   2: ['risk', 'At risk until it is fixed', 'Spare generators do not help: they all reach the load through the one ATS. The site is running on the grid with no backup until the ATS is repaired.'],
+   3: ['ok', 'IT stays up', 'ATS A is isolated, which takes path A out of service. Path B has its own ATS, so generator backup is still available to every dual-corded rack and to the STS.'],
+   4: ['ok', 'IT stays up, automatically', 'System B has its own ATS, generators and switchboards, and is already carrying load. Nothing in system A can stop it.'] },
+ sts: { 1: ['na', 'There is no STS here', 'An STS switches between two power paths. Tier I and Tier II have only one path, so there is nothing to switch to: single-corded racks just sit on that path.'], 2: ['na', 'There is no STS here', 'An STS switches between two power paths. Tier I and Tier II have only one path, so there is nothing to switch to: single-corded racks just sit on that path.'],
+   3: ['risk', 'Single-corded load lost', 'The dual-corded racks do not notice: they are fed straight from RPP A and RPP B. Only the single-corded equipment behind the STS goes down, unless its maintenance bypass is closed in time. This is why single-corded IT should be kept to a minimum.'],
+   4: ['risk', 'Single-corded load lost', 'The dual-corded racks keep running on both systems. The STS and its output are still a single path, so the single-corded equipment behind it goes down. Tier IV expects IT to be dual-corded wherever possible for exactly this reason.'] },
  fibre: { 1: ['bad', 'Connectivity lost', 'One carrier on one route: a single cable cut isolates the site.'],
    2: ['risk', 'Probably lost', 'Two entrance pathways protect the building entry, but one carrier on one outside route can still be cut.'],
    3: ['ok', 'Still connected', 'The second carrier enters through a separate, diverse route and the secondary entrance room.'],
@@ -280,13 +312,13 @@ const OUT = {
 
 // ---------- build the site for a Tier ----------
 const HALL = { x0: 1, x1: 15, z0: -7, z1: 7 };
-let racks = [], tier = 3, scenario = null;
+let racks = [], singleRack = null, tier = 3, scenario = null, hl = 'both';
 function build(t) {
   if (root) scene.remove(root);
   root = new THREE.Group(); scene.add(root);
   layers = { site: new THREE.Group(), arch: new THREE.Group(), elec: new THREE.Group(), mech: new THREE.Group(), tele: new THREE.Group(), it: new THREE.Group() };
   for (const k in layers) root.add(layers[k]);
-  clickable = []; flows = []; tagged = {}; racks = [];
+  clickable = []; flows = []; tagged = {}; racks = []; singleRack = null;
   const T3 = t >= 3, T4 = t === 4;
 
   // ground
@@ -325,48 +357,89 @@ function build(t) {
   lbl('elec', 'UTILITY', -20, 4, -6, '#ffffff', .7);
   // generators
   const genN = { 1: 1, 2: 2, 3: 3, 4: 4 }[t];
+  const genZ = { 1: [-5], 2: [-5, -2.4], 3: [-6, -3.4, 2.4], 4: [-7, -4.4, 2, 4.6] }[t];
   for (let i = 0; i < genN; i++) {
-    const sideB = T4 && i >= 2, z = T4 ? (sideB ? 2 + (i - 2) * 2.6 : -7 + i * 2.6) : -6 + i * 2.6 + (t === 3 ? 0 : 1);
-    const gm = box('elec', 2.6, 1.6, 1.5, -15.5, 0, z, sideB ? 0x6b5a2f : 0x2f5a44);
+    const z = genZ[i], sideB = T3 && z > 0;
+    const gm = box('elec', 2.6, 1.6, 1.5, -15.5, 0, z, T4 && sideB ? 0x6b5a2f : 0x2f5a44);
     const spare = (t === 2 && i === 1) || (t === 3 && i === 2) || (T4 && (i === 1 || i === 3));
-    info(gm, `Generator ${i + 1}${spare ? ' (redundant)' : ''}`, { 1: 'Tier I: one generator sized for the load (N). If it is down for service the site has no backup.', 2: 'Tier II: N+1 generators. One can be serviced while the rest still cover the full load.', 3: 'Tier III: N+1 generators that can run without a time limit, feeding both distribution paths.', 4: 'Tier IV: each system has its own generators (2(N+1) here), in separate yards or compartments.' }[t]);
+    info(gm, `Generator ${i + 1}${spare ? ' (redundant)' : ''}`, { 1: 'Tier I: one generator sized for the load (N). If it is down for service the site has no backup.', 2: 'Tier II: N+1 generators. One can be serviced while the rest still cover the full load.', 3: 'Tier III: N+1 generators that can run without a time limit. They feed a paralleling board split into bus A and bus B, so either half can be isolated.', 4: 'Tier IV: each system has its own generators (2(N+1) here), in separate yards or compartments, with nothing shared between A and B.' }[t]);
     tag(gm, 'gen', sideB ? 'sysB' : 'sysA');
     if (spare) lbl('elec', '+1', -15.5, 2.3, z, '#5bc27f', .5);
-    pipe('elec', [[-14.2, .9, z], [-12.5, .9, z], [-12.5, .9, sideB ? 3.5 : -3.5], [-9.5, .9, sideB ? 3.5 : -3.5]], t === 3 ? C.sh : sideB ? C.b : C.a, .06, .8, [t === 3 ? 'genbus' : sideB ? 'pathB' : 'pathA']);
+    if (T3) pipe('elec', [[-14.2, .9, z], [-13, .9, z]], T4 ? PW[sideB ? 'B' : 'A'] : C.sh, .06, .8, [T4 ? (sideB ? 'pathB' : 'pathA') : 'genbus']);
+    else pipe('elec', [[-14.2, .9, z], [-12.5, .9, z], [-12.5, .9, -1.5], [-9.5, .9, -1.5]], PW.A, .06, .8, ['pathA']);
   }
-  if (t === 3) { pipe('elec', [[-12.5, .9, -3.5], [-12.5, .9, 3.5], [-9.5, .9, 3.5]], C.sh, .06, .8, ['genbus']); const pb = lbl('elec', 'SHARED GENERATOR BUS', -12.5, 2.2, 0, '#d5d9e2', .55); }
+  // generator paralleling boards
+  if (t === 3) {
+    const pa = box('elec', .9, 1.8, 5, -12.5, 0, -3.9, 0x343a48, { emissive: PW.A, emissiveIntensity: .18 }); tag(pa, 'sysA', 'pathA');
+    info(pa, 'Generator paralleling board, bus A', 'Generators synchronise here. The board is split into bus A and bus B with a tie breaker, so either half can be shut down for maintenance while the other keeps feeding its path.');
+    const tie = box('elec', .9, 1.8, .7, -12.5, 0, -.8, 0xd5d9e2, { emissive: 0xd5d9e2, emissiveIntensity: .2 });
+    info(tie, 'Bus tie breaker', 'Joins bus A and bus B so every generator can help either path. Opening it splits the board in two for maintenance: the key to concurrent maintainability in Tier III.');
+    lbl('elec', 'TIE', -12.5, 2.4, -.8, '#d5d9e2', .45);
+    const pb = box('elec', .9, 1.8, 4, -12.5, 0, 2.4, 0x343a48, { emissive: PW.B, emissiveIntensity: .18 }); tag(pb, 'sysB', 'pathB');
+    info(pb, 'Generator paralleling board, bus B', 'The B half of the split paralleling board. With the tie open it feeds path B on its own.');
+    lbl('elec', 'PARALLELING BUS A | B', -12.5, 3.3, -1, '#d5d9e2', .5);
+  }
+  if (T4) for (const [sys, zc] of [['A', -5.5], ['B', 3.3]]) {
+    const pbd = box('elec', .9, 1.8, 4.6, -12.5, 0, zc, 0x343a48, { emissive: PW[sys], emissiveIntensity: .2 }); tag(pbd, 'sys' + sys, 'path' + sys);
+    info(pbd, `Generator paralleling board ${sys}`, `System ${sys} has its own paralleling board and its own generators. There is no tie to system ${sys === 'A' ? 'B' : 'A'}, so a fault here stays on this side.`);
+    lbl('elec', `PARALLELING ${sys}`, -12.5, 2.6, zc, PWs[sys], .5);
+  }
+  if (T3) for (const sys of ['A', 'B']) { const z = sys === 'A' ? -3.5 : 3.5; pipe('elec', [[-12, .9, z], [-9.5, .9, z]], PW[sys], .06, .8, ['path' + sys]); }
   lbl('elec', T4 ? 'GENERATORS A + B' : 'GENERATORS', -15.5, 3.2, T4 ? -.5 : -1, '#d5d9e2', .75);
   const zA = T3 ? -3.5 : -1.5, zB = 3.5;
-  // switchboards + UPS per system
+  // ATS, switchboard, UPS, PDU and RPPs per system
   function system(sys, z, upsN, spareIdx) {
-    const col = sys === 'A' ? C.a : C.b, colS = sys === 'A' ? '#93a5f1' : '#f0b84a';
-    const sw = box('elec', 1.2, 2.2, 3, -8.5, .14, z, 0x343a48); tag(sw, 'swb' + sys, 'sys' + sys, 'path' + sys);
-    info(sw, `Switchboard and ATS${T3 ? ' ' + sys : ''}`, 'Transformer, main switchboard and automatic transfer switch: chooses between utility and generator power and feeds the UPS.');
+    const col = PW[sys], colS = PWs[sys], gz = T3 ? (sys === 'A' ? -3.5 : 3.5) : -1.5, S = T3 ? ' ' + sys : '';
+    const ats = box('elec', .7, 1.9, 1.4, -9, .14, z, 0x3a3346, { emissive: col, emissiveIntensity: .3 }); tag(ats, 'ats' + sys, 'sys' + sys, 'path' + sys);
+    info(ats, `ATS${S} (automatic transfer switch)`, 'Watches the utility supply. When it fails, the ATS starts the generators and switches the load across to them in a few seconds, then switches back when the grid returns. The UPS batteries cover that gap.' + (T3 ? ` Each path has its own ATS, so one can be serviced or fail without touching the other path.` : ' With one path there is one ATS: while it is out, generator power cannot reach the load.'));
+    lbl('elec', `ATS${S}`, -9, 2.7, z, colS, .5);
+    const sw = box('elec', 1, 2.2, 3, -7.9, .14, z, 0x343a48); tag(sw, 'swb' + sys, 'sys' + sys, 'path' + sys);
+    info(sw, `Main switchboard${S}`, 'Low-voltage main switchboard: distributes power from the ATS to the UPS and to mechanical plant. Includes the UPS maintenance bypass, so the UPS can be serviced while the load stays on raw power.');
+    lbl('elec', `MSB${S}`, -7.9, 3, z, colS, .5);
     for (let i = 0; i < upsN; i++) {
-      const u = box('elec', .9, 2, 1, -6 + i * 1.15, .14, z - .6, 0x2b3346, { emissive: col, emissiveIntensity: .08 });
+      const u = box('elec', .9, 2, 1, -6.3 + i * 1.1, .14, z - .6, 0x2b3346, { emissive: col, emissiveIntensity: .08 });
       tag(u, 'ups' + sys, 'sys' + sys, 'path' + sys, i === 0 ? 'ups' + sys + '0' : 'upsx');
       info(u, `UPS module ${sys}${i + 1}${i === spareIdx ? ' (redundant)' : ''}`, { 1: 'Tier I: UPS capacity equals the load (N). No spare module.', 2: 'Tier II: N+1 UPS modules, so one module can fail or be serviced.', 3: 'Tier III: N+1 UPS capacity, with an independent second path to the racks.', 4: 'Tier IV: each system has its own N+1 UPS, so there are two complete UPS systems (2(N+1)).' }[t]);
-      if (i === spareIdx) lbl('elec', '+1', -6 + i * 1.15, 2.8, z - .6, '#5bc27f', .5);
+      if (i === spareIdx) lbl('elec', '+1', -6.3 + i * 1.1, 2.8, z - .6, '#5bc27f', .5);
     }
-    const bat = box('elec', upsN * 1.15, 1.2, .7, -6 + (upsN - 1) * 1.15 / 2, .14, z + .7, 0x22262e); tag(bat, 'sys' + sys, 'path' + sys);
+    const bat = box('elec', upsN * 1.1, 1.2, .7, -6.3 + (upsN - 1) * 1.1 / 2, .14, z + .7, 0x22262e); tag(bat, 'sys' + sys, 'path' + sys);
     info(bat, 'Battery strings', 'Batteries carry the load for the seconds or minutes between a utility failure and the generators taking over.');
-    lbl('elec', T3 ? `UPS ${sys}` : 'UPS', -6 + (upsN - 1) * 1.15 / 2, 3.3, z, colS, .6);
+    lbl('elec', T3 ? `UPS ${sys}` : 'UPS', -6.3 + (upsN - 1) * 1.1 / 2, 3.3, z, colS, .6);
+    // generator bus + utility into the ATS, ATS into MSB
+    pipe('elec', [[-9.5, .9, gz], [-9.5, 1.2, gz], [-9.5, 1.2, z], [-9.35, 1.2, z]], col, .07, 1, ['path' + sys]);
+    pipe('elec', [[-8.65, 1.3, z], [-8.4, 1.3, z]], col, .07, 1, ['path' + sys]);
     // path to hall PDU
     const pz = sys === 'A' ? -5.6 : 5.6;
-    pipe('elec', [[-9.5, .9, z < 0 ? -3.5 : 3.5], [-9.5, 1.2, z], [-8.5, 1.2, z]], col, .07, 1, ['path' + sys]);
-    pipe('elec', [[-8, 1.6, z], [-6, 2.4, z], [-6 + upsN * 1.15, 2.4, z], [0, 2.4, z], [0, 2.4, pz], [2.2, 2.4, pz], [2.2, 1, pz]], col, .08, 1.2, ['path' + sys]);
+    pipe('elec', [[-7.4, 1.6, z], [-6.3, 2.4, z], [-6.3 + upsN * 1.1, 2.4, z], [0, 2.4, z], [0, 2.4, pz], [2.2, 2.4, pz], [2.2, 1, pz]], col, .08, 1.2, ['path' + sys]);
     const pdu = box('elec', .9, 1.9, .7, 2.2, .14, pz, 0x2b3346, { emissive: col, emissiveIntensity: .15 }); tag(pdu, 'pdu' + sys, 'sys' + sys, 'path' + sys);
-    info(pdu, `PDU ${T3 ? sys : ''}`.trim(), 'Power distribution unit in the hall, feeding busway or cables to each rack PDU.');
+    info(pdu, `PDU${S}`, 'Power distribution unit in the hall: a transformer and output breakers that feed the remote power panels (RPPs) at the end of each row.');
     lbl('elec', T3 ? `PDU ${sys}` : 'PDU', 2.2, 2.9, pz, colS, .55);
     lbl('elec', T3 ? `POWER PATH ${sys}` : 'SINGLE POWER PATH', -3, 3.4, z < 0 ? Math.min(z, -2.2) - 1.6 : z + 1.6, colS, .55);
-    // busways over rows
-    for (const rz of [-1.8, 1.8]) pipe('elec', [[2.2, 2.6, pz], [2.2, 2.8, pz], [3.4, 2.8, pz], [3.4, 2.8, rz + (sys === 'A' ? -.35 : .35)], [11.6, 2.8, rz + (sys === 'A' ? -.35 : .35)]], col, .06, 1.2, ['path' + sys]);
+    // PDU -> RPP at the end of each row -> branch circuits over the row
+    for (const rz of [-1.8, 1.8]) {
+      const rpz = rz + (T3 ? (sys === 'A' ? -.28 : .28) : 0);
+      pipe('elec', [[2.2, 2.05, pz], [2.2, 3.0, pz], [3.0, 3.0, pz], [3.0, 3.0, rpz], [3.0, 2.0, rpz]], col, .06, 1.2, ['path' + sys]);
+      const rpp = box('elec', .5, 1.85, T3 ? .5 : .8, 3.0, .14, rpz, 0x2b3346, { emissive: col, emissiveIntensity: .3 }); tag(rpp, 'rpp' + sys, 'sys' + sys, 'path' + sys);
+      info(rpp, `RPP${S} (remote power panel)`, 'A breaker panel at the end of the row. It takes one feed from the PDU and splits it into the branch circuits that supply each rack PDU.' + (T3 ? ` Every row has an RPP ${sys} and an RPP ${sys === 'A' ? 'B' : 'A'}, so losing one panel still leaves every rack powered.` : ' With one RPP per row, a tripped main breaker drops the whole row.'));
+      const bz = rz + (sys === 'A' ? -.35 : .35);
+      pipe('elec', [[3.0, 2.0, rpz], [3.0, 2.8, bz], [9.8, 2.8, bz]], col, .045, 1.2, ['path' + sys]);
+    }
+    lbl('elec', T3 ? `RPP ${sys}` : 'RPP', 3.0, 2.55, sys === 'A' ? -2.7 : 2.7, colS, .42);
   }
   const upsN = { 1: 2, 2: 3, 3: 3, 4: 3 }[t];
   system('A', zA, upsN, t >= 2 ? upsN - 1 : -1);
   if (T3) system('B', zB, T4 ? 3 : 2, T4 ? 2 : -1);
-  pipe('elec', [[-18.4, 1, -6], [-12.5, 1, -6], [-12.5, 1, -4.6], [-9.5, 1, -4.6], [-9.5, 1, -3.5]], 0x8a90a0, .06, .6, ['util']);
-  if (T3) pipe('elec', [[-12.5, 1, -6], [-12.5, 1, 4.6], [-9.5, 1, 4.6], [-9.5, 1, 3.5]], 0x8a90a0, .06, .6, ['util']);
+  // utility into the ATS: one feed, split to both ATSs from Tier III; separate routes in Tier IV
+  pipe('elec', [[-18.4, 1, -6], [-10.2, 1, -6], [-10.2, 1, zA], [-9.35, 1, zA]], 0x8a90a0, .06, .6, ['util']);
+  if (T3) pipe('elec', [[-18.4, 1, -6], [-18.4, 1, T4 ? 6.6 : 5.2], [-10.2, 1, T4 ? 6.6 : 5.2], [-10.2, 1, zB], [-9.35, 1, zB]], 0x8a90a0, .06, .6, ['util']);
+  // STS for single-corded loads (Tier III and IV)
+  if (T3) {
+    const sts = box('elec', .8, 1.9, 1.0, 1.3, .14, 0, 0x3d3340, { emissive: 0xffffff, emissiveIntensity: .12 }); tag(sts, 'sts');
+    info(sts, 'STS (static transfer switch)', 'Fed from both PDU A and PDU B. It powers single-corded equipment and switches it to the other path in a few milliseconds, too fast for the IT to notice. The STS and everything after it is a single path, so single-corded IT should be kept to a minimum.');
+    lbl('elec', 'STS', 1.3, 2.7, 0, '#ffffff', .5);
+    for (const sys of ['A', 'B']) { const pz = sys === 'A' ? -5.6 : 5.6; pipe('elec', [[1.75, .9, pz], [1.3, .9, pz], [1.3, .9, sys === 'A' ? -.5 : .5]], PW[sys], .05, 1, ['path' + sys]); }
+    pipe('elec', [[1.3, 2.05, 0], [1.3, 3.2, 0], [10.4, 3.2, 0], [10.4, 3.2, -1.8], [10.4, 2.3, -1.8]], 0xffffff, .05, 1, ['sts']);
+  }
 
   // ---------- IT racks ----------
   for (const rz of [-1.8, 1.8]) for (let i = 0; i < 7; i++) {
@@ -377,8 +450,15 @@ function build(t) {
     info(r, 'IT cabinet', T3 ? 'Dual-corded IT: each server has two power supplies, one on rack PDU A and one on rack PDU B, so it keeps running when either path is down.' : 'Single path: every server depends on the one PDU and busway above it.');
     racks.push(r);
     // drops
-    pipe('it', [[x, 2.8, rz - .35], [x, 2.25, rz - .35]], C.a, .025, .9, ['pathA']);
-    if (T3) pipe('it', [[x, 2.8, rz + .35], [x, 2.25, rz + .35]], C.b, .025, .9, ['pathB']);
+    pipe('it', [[x, 2.8, rz - .35], [x, 2.25, rz - .35]], PW.A, .025, .9, ['pathA']);
+    if (T3) pipe('it', [[x, 2.8, rz + .35], [x, 2.25, rz + .35]], PW.B, .025, .9, ['pathB']);
+  }
+  if (T3) {
+    const sr = box('it', .6, 2.1, 1.1, 10.4, .14, -1.8, 0x1c1f26);
+    const led = new THREE.Mesh(new THREE.PlaneGeometry(.45, 1.7), new THREE.MeshBasicMaterial({ color: 0x5bc27f, transparent: true, opacity: .55 }));
+    led.position.set(0, 0, .56); sr.add(led); sr.userData.led = led; singleRack = sr; tag(sr, 'srack');
+    info(sr, 'Single-corded equipment', 'Some devices have only one power supply. Here it is fed through the STS so it can use either path. Uptime Institute\'s Tier Standard expects single-corded IT at Tier III and IV to be fed through a transfer switch like this, close to the load.');
+    lbl('it', 'SINGLE-CORDED (VIA STS)', 10.4, 3.5, -2.6, '#ffffff', .45);
   }
   lbl('it', T3 ? 'DUAL-CORDED RACKS (A + B)' : 'SINGLE-CORDED RACKS', 6.7, 4.1, 0, '#ffffff', .75);
 
@@ -391,17 +471,17 @@ function build(t) {
     tag(ch, i === 0 ? 'ch0' : 'chx', sideB ? 'sysB' : 'sysA');
     info(ch, `Chiller ${i + 1}${spare ? ' (redundant)' : ''}`, { 1: 'Tier I: N chillers. Servicing one reduces cooling below what the IT needs.', 2: 'Tier II: N+1 chillers on a common pipe loop.', 3: 'Tier III: N+1 chillers with isolation valves, so any chiller or pipe section can be taken out.', 4: 'Tier IV: two independent cooling systems, powered from both electrical systems.' }[t]);
     if (spare) lbl('mech', '+1', x, 2.5, -11.5, '#5bc27f', .5);
-    pipe('mech', [[x, 1.25, -10.5], [x, 1.25, -9.4]], T4 ? (sideB ? C.b : C.a) : T3 ? C.sh : C.a, .08, .7, [T4 ? (sideB ? 'cwB' : 'cwA') : T3 ? 'cwH' : 'cwA']);
+    pipe('mech', [[x, 1.25, -10.5], [x, 1.25, -9.4]], T4 ? (sideB ? CW.B : CW.A) : T3 ? C.sh : CW.A, .08, .7, [T4 ? (sideB ? 'cwB' : 'cwA') : T3 ? 'cwH' : 'cwA']);
   }
   lbl('mech', T4 ? 'CHILLERS A + B' : 'CHILLERS', 2 + (chN - 1) * 1.7, 3.3, -11.5, '#4dc2dd', .7);
   // header(s) + A/B distribution loops
   const xEnd = 2 + (chN - 1) * 3.4 + .8;
   if (T4) {
-    pipe('mech', [[1.2, 1.25, -9.4], [5.4 + .8, 1.25, -9.4]], C.a, .11, .7, ['cwA']);
-    pipe('mech', [[8.8 - .8, 1.25, -9.4], [xEnd, 1.25, -9.4]], C.b, .11, .7, ['cwB']);
-    lbl('mech', 'HEADER A', 3.7, 2.2, -8.6, '#93a5f1', .45); lbl('mech', 'HEADER B', 10.5, 2.2, -8.6, '#f0b84a', .45);
+    pipe('mech', [[1.2, 1.25, -9.4], [5.4 + .8, 1.25, -9.4]], CW.A, .11, .7, ['cwA']);
+    pipe('mech', [[8.8 - .8, 1.25, -9.4], [xEnd, 1.25, -9.4]], CW.B, .11, .7, ['cwB']);
+    lbl('mech', 'HEADER A', 3.7, 2.2, -8.6, CWs.A, .45); lbl('mech', 'HEADER B', 10.5, 2.2, -8.6, CWs.B, .45);
   } else {
-    pipe('mech', [[1.2, 1.25, -9.4], [xEnd, 1.25, -9.4]], T3 ? C.sh : C.a, .11, .7, [T3 ? 'cwH' : 'cwA']);
+    pipe('mech', [[1.2, 1.25, -9.4], [xEnd, 1.25, -9.4]], T3 ? C.sh : CW.A, .11, .7, [T3 ? 'cwH' : 'cwA']);
     if (T3) {
       lbl('mech', 'SHARED CHILLER HEADER (VALVED)', 7, 2.3, -8.5, '#d5d9e2', .55);
       for (let i = 0; i < chN; i++) { const vx = 2 + i * 3.4; const v = box('mech', .32, .32, .32, vx, 1.09, -9.4, 0xd5d9e2, { emissive: 0xd5d9e2, emissiveIntensity: .25 }); info(v, 'Isolation valve', 'Valves let each chiller, and each section of the header, be closed off for maintenance while the rest keeps running. Tier III depends on them.'); }
@@ -413,17 +493,17 @@ function build(t) {
   for (let i = 0; i < crahN; i++) crahs.push([4.5 + Math.floor(i / 2) * 3, i % 2 ? 1 : -1]);
   // path A: leaves the west end of the plant and runs on the outer side of each row of cooling units
   const yA = .32, yB = .22, cA = 6.35, cB = 4.55;
-  pipe('mech', [[1.2, 1.25, -9.4], [1.2, yA, -8.4], [.9 + .6, yA, -8.4], [1.5, yA, -cA], [14.6, yA, -cA]], C.a, .1, .8, ['cwA']);
-  pipe('mech', [[1.5, yA, -cA], [1.5 - .9, yA, -cA + .6], [.6, yA, cA - .6], [1.5, yA, cA], [14.6, yA, cA]], C.a, .1, .8, ['cwA']);
-  for (const [x, side] of crahs) pipe('mech', [[x - .4, yA, side * cA], [x - .4, .6, side * 6.0]], C.a, .05, .6, ['cwA']);
-  lbl('mech', T3 ? 'CHILLED WATER PATH A' : 'SINGLE CHILLED WATER LOOP', 8, 1.4, -7.2, '#93a5f1', .55);
+  pipe('mech', [[1.2, 1.25, -9.4], [1.2, yA, -8.4], [.9 + .6, yA, -8.4], [1.5, yA, -cA], [14.6, yA, -cA]], CW.A, .1, .8, ['cwA']);
+  pipe('mech', [[1.5, yA, -cA], [1.5 - .9, yA, -cA + .6], [.6, yA, cA - .6], [1.5, yA, cA], [14.6, yA, cA]], CW.A, .1, .8, ['cwA']);
+  for (const [x, side] of crahs) pipe('mech', [[x - .4, yA, side * cA], [x - .4, .6, side * 6.0]], CW.A, .05, .6, ['cwA']);
+  lbl('mech', T3 ? 'CHILLED WATER PATH A' : 'SINGLE CHILLED WATER LOOP', 8, 1.4, -7.2, CWs.A, .55);
   if (T3) {
     // path B: leaves the east end and enters on a separate route, running on the hall side of the units
     const xb = T4 ? xEnd : xEnd;
-    pipe('mech', [[xb, 1.25, -9.4], [15.6, 1.25, -9.4], [15.6, yB, -8.2], [15.6, yB, -cB], [3.6, yB, -cB]], C.b, .1, .8, ['cwB']);
-    pipe('mech', [[15.6, yB, -cB], [15.9, yB, -cB + .6], [15.9, yB, cB - .6], [15.6, yB, cB], [3.6, yB, cB]], C.b, .1, .8, ['cwB']);
-    for (const [x, side] of crahs) pipe('mech', [[x + .4, yB, side * cB], [x + .4, .6, side * 5.2]], C.b, .05, .6, ['cwB']);
-    lbl('mech', 'CHILLED WATER PATH B', 15.6, 2.0, -7.6, '#f0b84a', .55);
+    pipe('mech', [[xb, 1.25, -9.4], [15.6, 1.25, -9.4], [15.6, yB, -8.2], [15.6, yB, -cB], [3.6, yB, -cB]], CW.B, .1, .8, ['cwB']);
+    pipe('mech', [[15.6, yB, -cB], [15.9, yB, -cB + .6], [15.9, yB, cB - .6], [15.6, yB, cB], [3.6, yB, cB]], CW.B, .1, .8, ['cwB']);
+    for (const [x, side] of crahs) pipe('mech', [[x + .4, yB, side * cB], [x + .4, .6, side * 5.2]], CW.B, .05, .6, ['cwB']);
+    lbl('mech', 'CHILLED WATER PATH B', 15.6, 2.0, -7.6, CWs.B, .55);
   }
   for (const [x, side] of crahs) {
     const cr = box('mech', 1.8, 1.9, .9, x, .14, side * 5.6, 0x1d3a46, { emissive: C.cw, emissiveIntensity: .06 });
@@ -435,7 +515,7 @@ function build(t) {
     const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 3.4, 24), std({ color: 0x23485a, emissive: C.cw, emissiveIntensity: .12 })); tank.position.set(16.5, 1.7, -11.5); add('mech', tank);
     info(tank, 'Thermal storage tank', 'Continuous cooling: stored chilled water keeps the IT cool while generators start and chillers restart after a power change. Tier IV requires continuous cooling.');
     lbl('mech', 'THERMAL STORAGE', 16.5, 4.3, -11.5, '#4dc2dd', .65);
-    pipe('mech', [[15.3, 1.25, -11.5], [15.6, 1.25, -9.4]], C.b, .08, .6, ['cwB']);
+    pipe('mech', [[15.3, 1.25, -11.5], [15.6, 1.25, -9.4]], CW.B, .08, .6, ['cwB']);
   }
 
   // ---------- telecom ----------
@@ -444,37 +524,47 @@ function build(t) {
     const mh = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, .25, 20), std({ color: 0x4b3d5c })); mh.position.set(mhX, .13, mhZ); add('tele', mh);
     info(mh, `Maintenance hole ${n}`, `Where access provider ${n}'s fibre enters the site. Diverse entrances should be well apart (TIA-942 recommends at least 20 m) so one excavation cannot cut both.`);
     tag(mh, 'mh' + n);
-    lbl('tele', t >= 3 ? `CARRIER ${n} · FIBRE PATH ${n === 1 ? 'A' : 'B'}` : `CARRIER ${n} · SINGLE ROUTE`, mhX, 1.6, mhZ, n === 1 ? '#93a5f1' : '#f0b84a', .6);
-    pipe('tele', route, n === 1 ? C.a : C.b, .06, 1.1, ['fibre' + n, n === 1 ? 'netA' : 'netB']);
-    const er = box('tele', 1.6, 2.1, 1.4, erX, .14, erZ, 0x352a44, { emissive: n === 1 ? C.a : C.b, emissiveIntensity: .12 }); tag(er, 'er' + n);
+    lbl('tele', t >= 3 ? `CARRIER ${n} · FIBRE PATH ${n === 1 ? 'A' : 'B'}` : `CARRIER ${n} · SINGLE ROUTE`, mhX, 1.6, mhZ, n === 1 ? NTs.A : NTs.B, .6);
+    pipe('tele', route, n === 1 ? NT.A : NT.B, .06, 1.1, ['fibre' + n, n === 1 ? 'netA' : 'netB']);
+    const er = box('tele', 1.6, 2.1, 1.4, erX, .14, erZ, 0x352a44, { emissive: n === 1 ? NT.A : NT.B, emissiveIntensity: .12 }); tag(er, 'er' + n);
     info(er, n === 1 ? 'Entrance room (primary)' : 'Entrance room (secondary)', n === 1 ? 'Where outside plant fibre is terminated and handed over to the data center cabling. Carrier equipment lives here.' : 'Tier III / Rated-3 and above: a second entrance room, fed by a different carrier over a diverse route and physically separate from the first.');
-    lbl('tele', n === 1 ? 'ER 1' : 'ER 2', erX, 2.9, erZ, n === 1 ? '#93a5f1' : '#f0b84a', .5);
+    lbl('tele', n === 1 ? 'ER 1' : 'ER 2', erX, 2.9, erZ, n === 1 ? NTs.A : NTs.B, .5);
   }
   carrier(1, 12, 13, 13.9, 5.4, [[12, .2, 13], [12, .2, 9.5], [13.9, .2, 9.5], [13.9, .5, 6.1]]);
-  if (t === 2) pipe('tele', [[10.5, .2, 12.5], [10.5, .2, 9.2], [13.5, .2, 9.2], [13.5, .5, 6.1]], C.a, .05, 1.1, ['fibre1b']);
-  if (t === 2) { const l = lbl('tele', '2 ENTRANCE PATHWAYS, SAME CARRIER', 11.3, 2.4, 11.2, '#93a5f1', .55); }
+  if (t === 2) pipe('tele', [[10.5, .2, 12.5], [10.5, .2, 9.2], [13.5, .2, 9.2], [13.5, .5, 6.1]], NT.A, .05, 1.1, ['fibre1b']);
+  if (t === 2) { const l = lbl('tele', '2 ENTRANCE PATHWAYS, SAME CARRIER', 11.3, 2.4, 11.2, NTs.A, .55); }
   if (T3) carrier(2, 20, -9, 13.9, -5.4, [[20, .2, -9], [20, .2, -5.4], [14.7, .5, -5.4]]);
   // MDA / SDA
-  const mda = box('tele', 1.2, 2.2, 1, 13.4, .14, 1.2, 0x352a44, { emissive: C.a, emissiveIntensity: .12 }); tag(mda, 'mda');
+  const mda = box('tele', 1.2, 2.2, 1, 13.4, .14, 1.2, 0x352a44, { emissive: NT.A, emissiveIntensity: .12 }); tag(mda, 'mda');
   info(mda, 'Main distribution area (MDA)', T3 ? 'Core switching and the main cross-connect. From Tier III / Rated-3, core switches and backbone routes are duplicated.' : 'Core switching and the main cross-connect, in one place.');
-  lbl('tele', 'MDA', 13.4, 3, 1.2, '#93a5f1', .5);
-  pipe('tele', [[13.9, 2.3, 4.8], [13.9, 3.1, 4.8], [13.4, 3.1, 1.2], [13.4, 2.3, 1.2]], C.a, .05, 1, ['bb1', 'netA']);
-  if (t === 3) pipe('tele', [[13.9, 2.3, -4.8], [13.9, 3.5, -4.8], [12.6, 3.5, -1.2], [12.6, 3.5, 1.2], [13.4, 2.4, 1.2]], C.b, .05, 1, ['bb2', 'netB']);
+  lbl('tele', 'MDA', 13.4, 3, 1.2, NTs.A, .5);
+  pipe('tele', [[13.9, 2.3, 4.8], [13.9, 3.1, 4.8], [13.4, 3.1, 1.2], [13.4, 2.3, 1.2]], NT.A, .05, 1, ['bb1', 'netA']);
+  if (t === 3) pipe('tele', [[13.9, 2.3, -4.8], [13.9, 3.5, -4.8], [12.6, 3.5, -1.2], [12.6, 3.5, 1.2], [13.4, 2.4, 1.2]], NT.B, .05, 1, ['bb2', 'netB']);
   if (T4) {
-    const sda = box('tele', 1.2, 2.2, 1, 13.4, .14, -1.4, 0x352a44, { emissive: C.b, emissiveIntensity: .12 }); tag(sda, 'sda');
+    const sda = box('tele', 1.2, 2.2, 1, 13.4, .14, -1.4, 0x352a44, { emissive: NT.B, emissiveIntensity: .12 }); tag(sda, 'sda');
     info(sda, 'Secondary distribution area', 'Tier IV / Rated-4: core equipment split between a main and a secondary distribution area, so losing one room does not cut every rack off the network.');
-    lbl('tele', 'SDA', 13.4, 3, -1.4, '#f0b84a', .5);
-    pipe('tele', [[13.9, 2.3, -4.8], [13.9, 3.5, -4.8], [13.4, 3.5, -1.4], [13.4, 2.4, -1.4]], C.b, .05, 1, ['bb2', 'netB']);
+    lbl('tele', 'SDA', 13.4, 3, -1.4, NTs.B, .5);
+    pipe('tele', [[13.9, 2.3, -4.8], [13.9, 3.5, -4.8], [13.4, 3.5, -1.4], [13.4, 2.4, -1.4]], NT.B, .05, 1, ['bb2', 'netB']);
   }
   // horizontal cabling to each row: path A from the MDA; in Tier III/IV a second, separate route (path B)
   for (const rz of [-1.8, 1.8]) {
-    pipe('tele', [[13.4, 3.3, 1.2], [12.2, 3.3, rz - .15], [3.6, 3.3, rz - .15]], C.a, .04, 1, ['bbH', 'netA']);
-    if (T3) pipe('tele', [[13.4, 3.6, T4 ? -1.4 : 1.2], [12.2, 3.6, rz + .15], [3.6, 3.6, rz + .15]], C.b, .04, 1, ['bbH2', 'netB']);
+    pipe('tele', [[13.4, 3.3, 1.2], [12.2, 3.3, rz - .15], [3.6, 3.3, rz - .15]], NT.A, .04, 1, ['bbH', 'netA']);
+    if (T3) pipe('tele', [[13.4, 3.6, T4 ? -1.4 : 1.2], [12.2, 3.6, rz + .15], [3.6, 3.6, rz + .15]], NT.B, .04, 1, ['bbH2', 'netB']);
   }
-  lbl('tele', T3 ? 'FIBRE PATH A + B TO ROWS' : 'SINGLE BACKBONE ROUTE', 8, 4.6, 3.6, T3 ? '#d5d9e2' : '#93a5f1', .5);
+  lbl('tele', T3 ? 'FIBRE PATH A + B TO ROWS' : 'SINGLE BACKBONE ROUTE', 8, 4.6, 3.6, T3 ? '#d5d9e2' : NTs.A, .5);
 
   for (const k of ['elec', 'mech', 'tele', 'arch']) layers[k].visible = $(`[data-l="${k}"]`).getAttribute('aria-pressed') === 'true';
-  setTag(); applyScenario();
+  setTag(); applyScenario(); applyHl();
+}
+function applyHl() {
+  if (hl === 'both') return;
+  const other = hl === 'A' ? 'B' : 'A';
+  const bad = new Set(['path' + other, 'cw' + other, 'net' + other, 'sys' + other, 'pdu' + other, 'rpp' + other, 'ats' + other, 'swb' + other, 'er' + (other === 'A' ? 1 : 2), 'mh' + (other === 'A' ? 1 : 2), 'lbl' + other]);
+  const shared = new Set(['genbus', 'cwH', 'util', 'sts', 'srack']);
+  for (const k in tagged) if (bad.has(k) || shared.has(k)) for (const o of tagged[k]) o.traverse(m => {
+    if (m.userData.flow) m.userData.flow.on = false;
+    if ((m.isMesh || m.isSprite) && m.material) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = shared.has(k) ? .35 : .07; m.material.depthWrite = false; }
+  });
 }
 
 // ---------- scenarios ----------
@@ -482,7 +572,7 @@ function setTag() { const T = TIERS[tier]; $('#tierTag').textContent = `${T.name
 function mark(objs, state) { for (const o of objs || []) o.traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.material && m.material.emissive) { m.material = m.material.clone(); m.material.emissive.set(state === 'off' ? 0x000000 : C.bad); m.material.emissiveIntensity = state === 'off' ? 0 : .9; if (state === 'off') { m.material.transparent = true; m.material.opacity = .25; } } if (m.userData.flow) m.userData.flow.on = false; }); }
 function flowsOff(t) { for (const g of tagged[t] || []) if (g.userData.flow) { g.userData.flow.on = false; g.userData.flow.mat.emissive.set(0x6a2228); g.userData.flow.mat.emissiveIntensity = .5; g.userData.flow.mat.color.set(0x8c3a42); } }
 function boost(t) { for (const g of tagged[t] || []) if (g.userData.flow) { g.userData.flow.speed *= 1.8; g.userData.flow.mat.emissiveIntensity = .9; } }
-function rackState(state) { for (const r of racks) { const c = state === 'bad' ? C.bad : state === 'risk' ? 0xf0b84a : C.ok; r.userData.led.material.color.set(c); r.userData.led.material.opacity = state === 'bad' ? .9 : .55; } }
+function rackState(state) { for (const r of racks.concat(singleRack ? [singleRack] : [])) { const c = state === 'bad' ? C.bad : state === 'risk' ? 0xf0b84a : C.ok; r.userData.led.material.color.set(c); r.userData.led.material.opacity = state === 'bad' ? .9 : .55; } }
 function applyScenario() {
   const res = $('#result');
   if (!scenario) { res.className = ''; res.innerHTML = ''; rackState('ok'); return; }
@@ -493,20 +583,25 @@ function applyScenario() {
   if (scenario === 'path') { mark(tagged.swbA, 'off'); flowsOff('pathA'); mark(tagged.pduA, 'off'); }
   if (scenario === 'chiller') { mark(tagged.ch0, 'off'); if (tier === 1) flowsOff('cwA'); }
   if (scenario === 'fault') { mark(tagged.pduA, 'fail'); flowsOff('pathA'); }
+  if (scenario === 'ats') { mark(tagged.atsA, 'fail'); if (T3) { flowsOff('pathA'); boost('pathB'); } else flowsOff('pathA'); }
+  if (scenario === 'sts' && T3) { mark(tagged.sts, 'fail'); flowsOff('sts'); }
   if (scenario === 'fire') { mark(tagged.roomA, 'fail'); for (const t of ['upsA', 'swbA']) mark(tagged[t], 'fail'); flowsOff('pathA'); if (tier === 3) { flowsOff('pathB'); } }
   const P = scenario.slice(-1), K = scenario.slice(0, -1);
   if (/^(pwr|cw|net)[AB]$/.test(scenario) && state !== 'na') {
     const other = P === 'A' ? 'B' : 'A';
-    if (K === 'pwr') { flowsOff('path' + P); mark(tagged['swb' + P], 'off'); mark(tagged['pdu' + P], 'off'); boost('path' + other); }
+    if (K === 'pwr') { flowsOff('path' + P); for (const k of ['ats', 'swb', 'pdu', 'rpp']) mark(tagged[k + P], 'off'); boost('path' + other); }
     if (K === 'cw') { flowsOff('cw' + P); if (state === 'bad') { flowsOff('cwH'); mark(tagged.crah, 'fail'); } else boost('cw' + other); }
     if (K === 'net') { flowsOff('net' + P); mark(tagged['er' + (P === 'A' ? 1 : 2)], 'fail'); mark(tagged['mh' + (P === 'A' ? 1 : 2)], 'fail'); if (state === 'ok') boost('net' + other); }
   }
-  rackState(state === 'na' ? 'ok' : state);
+  rackState(state === 'na' ? 'ok' : state === 'risk' && scenario === 'sts' ? 'ok' : state);
+  if (singleRack && scenario === 'sts' && T3) { singleRack.userData.led.material.color.set(C.bad); singleRack.userData.led.material.opacity = .9; }
 }
 
 // ---------- UI ----------
 document.querySelectorAll('#tiers button').forEach(b => b.onclick = () => { tier = +b.dataset.t; document.querySelectorAll('#tiers button').forEach(x => x.setAttribute('aria-pressed', x === b)); build(tier); });
 document.querySelectorAll('#tests button').forEach(b => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; document.querySelectorAll('#tests button').forEach(x => x.setAttribute('aria-pressed', 'false')); scenario = on ? b.dataset.s : null; b.setAttribute('aria-pressed', on); build(tier); });
+document.querySelectorAll('#hl button').forEach(b => b.onclick = () => { hl = b.dataset.h; document.querySelectorAll('#hl button').forEach(x => x.setAttribute('aria-pressed', x === b)); build(tier); });
+if (innerWidth < 960) $('#legend').removeAttribute('open');
 document.querySelectorAll('#layers button').forEach(b => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); layers[b.dataset.l].visible = on; });
 const VIEWS = { overview: [[-14, 27, 30], [-6.5, 0, 1]], power: [[-22, 16, 18], [-8, 0, 0]], cooling: [[8, 14, -26], [8, 0, -6]], network: [[26, 12, 16], [14, 0, 2]], hall: [[8, 9, 13], [8, 1, 0]] };
 let fly = null;
@@ -530,6 +625,7 @@ const q = new URLSearchParams(location.search);
 if (q.get('tier')) { tier = Math.min(4, Math.max(1, +q.get('tier') || 3)); document.querySelectorAll('#tiers button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.t === tier)); }
 const LEGACY = { path: 'pwrA', fibre: 'netA' };
 if (q.get('test') && OUT[LEGACY[q.get('test')] || q.get('test')]) { scenario = LEGACY[q.get('test')] || q.get('test'); document.querySelectorAll('#tests button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === scenario)); }
+if (['A', 'B'].includes(q.get('hl'))) { hl = q.get('hl'); document.querySelectorAll('#hl button').forEach(x => x.setAttribute('aria-pressed', x.dataset.h === hl)); }
 build(tier);
 const v0 = VIEWS[q.get('view') || 'overview'] || VIEWS.overview; camera.position.set(...v0[0]); controls.target.set(...v0[1]);
 if (innerWidth < 960) { controls.target.set(-1, 0, 9); camera.position.set(-2, 66, 50); }
